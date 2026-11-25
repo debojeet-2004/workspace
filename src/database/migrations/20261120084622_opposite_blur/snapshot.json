@@ -1,19 +1,13 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "9ba43580-109e-4003-83dd-d952baa93f94",
-  "prevIds": [
-    "97dd93ac-7099-4a4a-98e2-311b3b1d475c"
-  ],
+  "prevIds": ["97dd93ac-7099-4a4a-98e2-311b3b1d475c"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "project_repos"
-      ],
+      "statementTarget": ["table", "public", "project_repos"],
       "writes": [
         "s|tbl|public.project_repos",
         "n|tbl|public.project_repos",
@@ -23,17 +17,11 @@
         "n|rel|public.project_repos_pkey",
         "n|rel|public.project_repo_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "org_installations"
-      ],
+      "statementTarget": ["table", "public", "org_installations"],
       "writes": [
         "s|tbl|public.org_installations",
         "n|tbl|public.org_installations",
@@ -43,17 +31,11 @@
         "n|rel|public.org_installations_pkey",
         "n|rel|public.org_installation_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "github_repos"
-      ],
+      "statementTarget": ["table", "public", "github_repos"],
       "writes": [
         "s|fk|public.github_repos.github_repos_project_id_projects_id_fkey",
         "n|fk|public.github_repos.github_repos_project_id_projects_id_fkey",
@@ -68,11 +50,7 @@
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "github_installations"
-      ],
+      "statementTarget": ["table", "public", "github_installations"],
       "writes": [
         "s|fk|public.github_installations.github_installations_org_id_organizations_id_fkey",
         "n|fk|public.github_installations.github_installations_org_id_organizations_id_fkey",
@@ -87,11 +65,7 @@
     },
     {
       "statementType": "drop_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "github_repos"
-      ],
+      "statementTarget": ["table", "public", "github_repos"],
       "writes": [
         "s|uq|public.github_repos.github_project_repo_unique",
         "n|uq|public.github_repos.github_project_repo_unique",
@@ -132,57 +106,33 @@
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "project_id"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "project_id"],
       "writes": [
         "s|col|public.github_repos.project_id",
         "n|col|public.github_repos.project_id",
         "e|col|public.github_repos.project_id"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "last_synced_at"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "last_synced_at"],
       "writes": [
         "s|col|public.github_repos.last_synced_at",
         "n|col|public.github_repos.last_synced_at",
         "e|col|public.github_repos.last_synced_at"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "sync_status"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "sync_status"],
       "writes": [
         "s|col|public.github_repos.sync_status",
         "n|col|public.github_repos.sync_status",
         "e|col|public.github_repos.sync_status"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
@@ -197,82 +147,47 @@
         "n|col|public.github_repos.last_commit_sha",
         "e|col|public.github_repos.last_commit_sha"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "trigger_run_id"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "trigger_run_id"],
       "writes": [
         "s|col|public.github_repos.trigger_run_id",
         "n|col|public.github_repos.trigger_run_id",
         "e|col|public.github_repos.trigger_run_id"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "error_message"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "error_message"],
       "writes": [
         "s|col|public.github_repos.error_message",
         "n|col|public.github_repos.error_message",
         "e|col|public.github_repos.error_message"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "deleted_at"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "deleted_at"],
       "writes": [
         "s|col|public.github_repos.deleted_at",
         "n|col|public.github_repos.deleted_at",
         "e|col|public.github_repos.deleted_at"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_installations",
-        "org_id"
-      ],
+      "statementTarget": ["column", "public", "github_installations", "org_id"],
       "writes": [
         "s|col|public.github_installations.org_id",
         "n|col|public.github_installations.org_id",
         "e|col|public.github_installations.org_id"
       ],
-      "reads": [
-        "n|tbl|public.github_installations",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_installations", "n|sch|public"]
     },
     {
       "statementType": "alter_column",
@@ -301,9 +216,7 @@
         "github_installations",
         "account_id"
       ],
-      "writes": [
-        "s|colprop|public.github_installations.account_id.notNull"
-      ],
+      "writes": ["s|colprop|public.github_installations.account_id.notNull"],
       "reads": [
         "n|tbl|public.github_installations",
         "n|sch|public",
@@ -351,11 +264,7 @@
     },
     {
       "statementType": "add_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "github_repos"
-      ],
+      "statementTarget": ["table", "public", "github_repos"],
       "writes": [
         "s|uq|public.github_repos.org_installation_repo_unique",
         "n|uq|public.github_repos.org_installation_repo_unique",
@@ -393,11 +302,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "project_repos"
-      ],
+      "statementTarget": ["table", "public", "project_repos"],
       "writes": [
         "s|fk|public.project_repos.project_repos_project_id_projects_id_fkey",
         "n|fk|public.project_repos.project_repos_project_id_projects_id_fkey",
@@ -416,11 +321,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "project_repos"
-      ],
+      "statementTarget": ["table", "public", "project_repos"],
       "writes": [
         "s|fk|public.project_repos.project_repos_linked_by_users_id_fkey",
         "n|fk|public.project_repos.project_repos_linked_by_users_id_fkey",
@@ -439,11 +340,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "project_repos"
-      ],
+      "statementTarget": ["table", "public", "project_repos"],
       "writes": [
         "s|fk|public.project_repos.project_repos_github_repo_id_github_repos_id_fkey",
         "n|fk|public.project_repos.project_repos_github_repo_id_github_repos_id_fkey",
@@ -462,11 +359,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "org_installations"
-      ],
+      "statementTarget": ["table", "public", "org_installations"],
       "writes": [
         "s|fk|public.org_installations.org_installations_org_id_organizations_id_fkey",
         "n|fk|public.org_installations.org_installations_org_id_organizations_id_fkey",
@@ -485,11 +378,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "org_installations"
-      ],
+      "statementTarget": ["table", "public", "org_installations"],
       "writes": [
         "s|fk|public.org_installations.org_installations_gKtxic82UBOt_fkey",
         "n|fk|public.org_installations.org_installations_gKtxic82UBOt_fkey",
@@ -508,11 +397,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "org_installations"
-      ],
+      "statementTarget": ["table", "public", "org_installations"],
       "writes": [
         "s|fk|public.org_installations.org_installations_linked_by_users_id_fkey",
         "n|fk|public.org_installations.org_installations_linked_by_users_id_fkey",
@@ -531,20 +416,14 @@
     },
     {
       "statementType": "drop_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "github_sync_status"
-      ],
+      "statementTarget": ["enum", "public", "github_sync_status"],
       "writes": [
         "s|enum|public.github_sync_status",
         "n|enum|public.github_sync_status",
         "e|enum|public.github_sync_status",
         "n|type|public.github_sync_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     }
   ],
   "deltas": [
@@ -746,7 +625,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -757,14 +635,10 @@
         "table": "project_repos",
         "name": "project_repos_project_id_projects_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "project_id"
-        ],
+        "columns": ["project_id"],
         "schemaTo": "public",
         "tableTo": "projects",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -777,14 +651,10 @@
         "table": "project_repos",
         "name": "project_repos_linked_by_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "linked_by"
-        ],
+        "columns": ["linked_by"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -797,14 +667,10 @@
         "table": "project_repos",
         "name": "project_repos_github_repo_id_github_repos_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "github_repo_id"
-        ],
+        "columns": ["github_repo_id"],
         "schemaTo": "public",
         "tableTo": "github_repos",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -817,14 +683,10 @@
         "table": "org_installations",
         "name": "org_installations_org_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "org_id"
-        ],
+        "columns": ["org_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -837,14 +699,10 @@
         "table": "org_installations",
         "name": "org_installations_gKtxic82UBOt_fkey",
         "nameExplicit": false,
-        "columns": [
-          "installation_ref_id"
-        ],
+        "columns": ["installation_ref_id"],
         "schemaTo": "public",
         "tableTo": "github_installations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -857,14 +715,10 @@
         "table": "org_installations",
         "name": "org_installations_linked_by_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "linked_by"
-        ],
+        "columns": ["linked_by"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -876,9 +730,7 @@
         "schema": "public",
         "table": "project_repos",
         "name": "project_repos_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -889,9 +741,7 @@
         "schema": "public",
         "table": "org_installations",
         "name": "org_installations_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -903,11 +753,7 @@
         "table": "github_repos",
         "name": "org_installation_repo_unique",
         "nameExplicit": true,
-        "columns": [
-          "org_id",
-          "installation_ref_id",
-          "github_repository_id"
-        ],
+        "columns": ["org_id", "installation_ref_id", "github_repository_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -919,10 +765,7 @@
         "table": "project_repos",
         "name": "project_repo_unique",
         "nameExplicit": true,
-        "columns": [
-          "project_id",
-          "github_repo_id"
-        ],
+        "columns": ["project_id", "github_repo_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -934,10 +777,7 @@
         "table": "org_installations",
         "name": "org_installation_unique",
         "nameExplicit": true,
-        "columns": [
-          "org_id",
-          "installation_ref_id"
-        ],
+        "columns": ["org_id", "installation_ref_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

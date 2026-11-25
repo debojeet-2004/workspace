@@ -24,7 +24,7 @@ export function NavMain({
   items,
   itemsCategory,
   className,
-}:{
+}: {
   itemsCategory?: string;
   className?: string;
   items: {
@@ -42,7 +42,7 @@ export function NavMain({
   const currentUrl = usePathname();
   const searchParams = useSearchParams();
   const tab = searchParams.get("tab");
-  
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{itemsCategory}</SidebarGroupLabel>
@@ -81,7 +81,7 @@ export function NavMain({
                             }
                           >
                             <SidebarMenuSubButton
-                              // data-umami-event={`dashboard-${item.title}-${subItem.title}-button`}
+                            // data-umami-event={`dashboard-${item.title}-${subItem.title}-button`}
                             >
                               <Link href={subItem.url}>
                                 <span>{subItem.title}</span>
@@ -96,7 +96,7 @@ export function NavMain({
               </Collapsible>
             );
           }
-          
+
           return (
             <SidebarMenuItem
               key={item.title}
@@ -110,7 +110,7 @@ export function NavMain({
                 tooltip={item.title}
                 className={cn(
                   className,
-                  item.isFocused && "dark:bg-zinc-800 rounded-md"
+                  item.isFocused && "dark:bg-zinc-800 rounded-md",
                 )}
               >
                 <Link

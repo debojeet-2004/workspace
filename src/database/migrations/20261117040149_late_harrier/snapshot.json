@@ -1,19 +1,13 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "b968453b-bf3f-4b35-b0f4-3dbfd9af7882",
-  "prevIds": [
-    "70c98209-2fa0-4564-b41c-08496ee5e991"
-  ],
+  "prevIds": ["70c98209-2fa0-4564-b41c-08496ee5e991"],
   "footprints": [
     {
       "statementType": "rename_constraint",
-      "statementTarget": [
-        "table",
-        "public",
-        "documents"
-      ],
+      "statementTarget": ["table", "public", "documents"],
       "writes": [
         "s|fk|public.documents.documents_project_id_projects_id_fkey",
         "n|fk|public.documents.documents_project_id_projects_id_fkey",
@@ -31,33 +25,18 @@
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "documents",
-        "org_id"
-      ],
+      "statementTarget": ["column", "public", "documents", "org_id"],
       "writes": [
         "s|col|public.documents.org_id",
         "n|col|public.documents.org_id",
         "e|col|public.documents.org_id"
       ],
-      "reads": [
-        "n|tbl|public.documents",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.documents", "n|sch|public"]
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "documents",
-        "file_size"
-      ],
-      "writes": [
-        "s|colprop|public.documents.file_size.notNull"
-      ],
+      "statementTarget": ["column", "public", "documents", "file_size"],
+      "writes": ["s|colprop|public.documents.file_size.notNull"],
       "reads": [
         "n|tbl|public.documents",
         "n|sch|public",
@@ -67,15 +46,8 @@
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "documents",
-        "storage_path"
-      ],
-      "writes": [
-        "s|colprop|public.documents.storage_path.notNull"
-      ],
+      "statementTarget": ["column", "public", "documents", "storage_path"],
+      "writes": ["s|colprop|public.documents.storage_path.notNull"],
       "reads": [
         "n|tbl|public.documents",
         "n|sch|public",
@@ -85,11 +57,7 @@
     },
     {
       "statementType": "recreate_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "documents"
-      ],
+      "statementTarget": ["table", "public", "documents"],
       "writes": [
         "s|fk|public.documents.documents_project_fk",
         "n|fk|public.documents.documents_project_fk",
@@ -153,14 +121,8 @@
       "key": "fks\u0000[\"public\",\"documents\",\"documents_project_fk\"]",
       "set": {
         "nameExplicit": true,
-        "columns": [
-          "project_id",
-          "org_id"
-        ],
-        "columnsTo": [
-          "id",
-          "org_id"
-        ]
+        "columns": ["project_id", "org_id"],
+        "columnsTo": ["id", "org_id"]
       }
     }
   ]

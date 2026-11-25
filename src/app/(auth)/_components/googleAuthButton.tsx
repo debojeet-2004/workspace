@@ -11,7 +11,7 @@ export default function GoogleAuthButton() {
       onClick={() =>
         signIn.social({
           provider: "google",
-          callbackURL: `${window.location.origin}/dashboard`,
+          callbackURL: `/dashboard`,
         })
       }
       variant="outline"

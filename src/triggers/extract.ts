@@ -4,8 +4,8 @@ import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 
 import { eq } from "drizzle-orm";
 
-import { db } from "../database/drizzle.ts";
-import { documents } from "../database/schema/bg_jobs/documents.ts";
+import { db } from "../database/drizzle";
+import { documents } from "../database/schema/bg_jobs/documents";
 
 const s3Client = new S3Client({
   region: process.env.AWS_REGION ?? "ap-southeast-2",

@@ -1,20 +1,13 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "dff82b04-c4ba-40df-9d1c-d1540fb3ac8c",
-  "prevIds": [
-    "acb0fa24-64b1-41d1-9819-54800e9a8ee4"
-  ],
+  "prevIds": ["acb0fa24-64b1-41d1-9819-54800e9a8ee4"],
   "footprints": [
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "kb_chunks",
-        "embedding"
-      ],
+      "statementTarget": ["column", "public", "kb_chunks", "embedding"],
       "writes": [
         "s|colprop|public.kb_chunks.embedding.type",
         "s|colprop|public.kb_chunks.embedding.default"
@@ -28,12 +21,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "kb_chunks",
-        "embeddingIndex"
-      ],
+      "statementTarget": ["index", "public", "kb_chunks", "embeddingIndex"],
       "writes": [
         "s|idx|public.embeddingIndex",
         "n|idx|public.embeddingIndex",
@@ -71,7 +59,6 @@
         "where": null,
         "with": "",
         "method": "hnsw",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },

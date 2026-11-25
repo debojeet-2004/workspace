@@ -2,11 +2,11 @@ import { schemaTask, logger } from "@trigger.dev/sdk";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 
-import { db } from "../database/drizzle.ts";
-import { documents } from "../database/schema/bg_jobs/documents.ts";
-import { extractTextTask as extractTask } from "./extract.ts";
-import { chunkTextTask as chunkTask } from "./chunk.ts";
-import { embedChunksTask as embedTask } from "./embed.ts";
+import { db } from "../database/drizzle";
+import { documents } from "../database/schema/bg_jobs/documents";
+import { extractTextTask as extractTask } from "./extract";
+import { chunkTextTask as chunkTask } from "./chunk";
+import { embedChunksTask as embedTask } from "./embed";
 
 export const ProcessDocumentSchema = z.object({
   documentId: z.string(),

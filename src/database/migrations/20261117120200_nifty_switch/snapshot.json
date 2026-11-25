@@ -1,19 +1,13 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "510be5a5-9115-47e0-ae29-611c4c708968",
-  "prevIds": [
-    "9fa17998-4bc5-4b3b-a9c5-97f3f66ea490"
-  ],
+  "prevIds": ["9fa17998-4bc5-4b3b-a9c5-97f3f66ea490"],
   "footprints": [
     {
       "statementType": "recreate_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "document_processing_status"
-      ],
+      "statementTarget": ["enum", "public", "document_processing_status"],
       "writes": [
         "s|enum|public.document_processing_status",
         "n|enum|public.document_processing_status",

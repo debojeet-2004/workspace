@@ -1,4 +1,3 @@
-
 import GoogleAuthButton from "../_components/googleAuthButton";
 
 export default function LoginPage() {

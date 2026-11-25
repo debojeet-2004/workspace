@@ -1,37 +1,24 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "42185e6f-bd0b-4f9c-83f7-d1273af72d71",
-  "prevIds": [
-    "9ba43580-109e-4003-83dd-d952baa93f94"
-  ],
+  "prevIds": ["9ba43580-109e-4003-83dd-d952baa93f94"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "github_sync_status"
-      ],
+      "statementTarget": ["enum", "public", "github_sync_status"],
       "writes": [
         "s|enum|public.github_sync_status",
         "n|enum|public.github_sync_status",
         "e|enum|public.github_sync_status",
         "n|type|public.github_sync_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "sync_status"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "sync_status"],
       "writes": [
         "s|col|public.github_repos.sync_status",
         "n|col|public.github_repos.sync_status",
@@ -45,39 +32,23 @@
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "trigger_run_id"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "trigger_run_id"],
       "writes": [
         "s|col|public.github_repos.trigger_run_id",
         "n|col|public.github_repos.trigger_run_id",
         "e|col|public.github_repos.trigger_run_id"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "last_synced_at"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "last_synced_at"],
       "writes": [
         "s|col|public.github_repos.last_synced_at",
         "n|col|public.github_repos.last_synced_at",
         "e|col|public.github_repos.last_synced_at"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -92,28 +63,17 @@
         "n|col|public.github_repos.last_commit_sha",
         "e|col|public.github_repos.last_commit_sha"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "github_repos",
-        "error_message"
-      ],
+      "statementTarget": ["column", "public", "github_repos", "error_message"],
       "writes": [
         "s|col|public.github_repos.error_message",
         "n|col|public.github_repos.error_message",
         "e|col|public.github_repos.error_message"
       ],
-      "reads": [
-        "n|tbl|public.github_repos",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.github_repos", "n|sch|public"]
     }
   ],
   "deltas": [
@@ -122,12 +82,7 @@
       "row": {
         "schema": "public",
         "name": "github_sync_status",
-        "values": [
-          "pending",
-          "syncing",
-          "processed",
-          "failed"
-        ],
+        "values": ["pending", "syncing", "processed", "failed"],
         "entityType": "enums"
       }
     },

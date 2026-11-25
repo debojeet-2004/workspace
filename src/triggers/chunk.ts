@@ -1,9 +1,9 @@
 import { task, logger } from "@trigger.dev/sdk";
 import { eq } from "drizzle-orm";
 
-import { db } from "../database/drizzle.ts";
-import { documents } from "../database/schema/bg_jobs/documents.ts";
-import { kbChunks } from "../database/schema/bg_jobs/chunks.ts";
+import { db } from "../database/drizzle";
+import { documents } from "../database/schema/bg_jobs/documents";
+import { kbChunks } from "../database/schema/bg_jobs/chunks";
 
 interface ChunkPayload {
   sourceType: "document" | "github";

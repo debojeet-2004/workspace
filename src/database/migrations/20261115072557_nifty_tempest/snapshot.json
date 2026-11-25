@@ -1,6 +1,6 @@
 {
   "type": "base",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "563f2906-9b31-4dd0-9765-43afd92189cf",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],

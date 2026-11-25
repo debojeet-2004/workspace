@@ -1,6 +1,6 @@
-import Link from 'next/link';
+import Link from "next/link";
 // import Image from 'next/image';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -10,8 +10,8 @@ export default function NotFound() {
           Oops! <span className="text-gray-400">404</span>
         </h1>
         <p className="mb-8 text-xl font-medium text-gray-600">
-          We've searched high and low, but couldn't find what you're looking for. 
-          The page may have moved or no longer exists.
+          We've searched high and low, but couldn't find what you're looking
+          for. The page may have moved or no longer exists.
         </p>
         {/* <div className="relative mx-auto mb-12 h-100 w-full max-w-150">
           <Image
@@ -23,18 +23,21 @@ export default function NotFound() {
           />
         </div> */}
         <div className="flex flex-col items-center gap-4">
-          <Link 
-            href="/dashboard" 
+          <Link
+            href="/dashboard"
             className={buttonVariants({
-              variant: 'default',
-              size: 'lg',
-              className: "font-semibold"
+              variant: "default",
+              size: "lg",
+              className: "font-semibold",
             })}
           >
             Return to Homepage
           </Link>
           <p className="text-sm text-gray-500">
-            Need help? <a href="/contact" className="text-gray-300 hover:underline">Contact our support team</a>
+            Need help?{" "}
+            <a href="/contact" className="text-gray-300 hover:underline">
+              Contact our support team
+            </a>
           </p>
         </div>
       </div>

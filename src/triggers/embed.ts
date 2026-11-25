@@ -4,7 +4,7 @@ import { eq, and, isNull } from "drizzle-orm";
 import { db } from "@/database/drizzle";
 import { documents } from "@/database/schema/bg_jobs/documents";
 import { kbChunks } from "@/database/schema/bg_jobs/chunks";
-import { getBatchTextEmbeddings } from "@/libs/embedding";
+import { getBatchTextEmbeddings } from "@/lib/embedding";
 
 interface EmbedPayload {
   sourceType: "document" | "github";

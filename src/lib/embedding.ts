@@ -1,5 +1,5 @@
 import { embed, embedMany } from "ai";
-import { GoogleEmbeddingModel } from "./model.ts";
+import { GoogleEmbeddingModel } from "./model";
 
 type EmbeddingInputType = "document" | "query";
 

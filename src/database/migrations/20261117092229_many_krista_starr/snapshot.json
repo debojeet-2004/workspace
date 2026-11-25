@@ -1,36 +1,24 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "9fa17998-4bc5-4b3b-a9c5-97f3f66ea490",
-  "prevIds": [
-    "c80098b4-de6c-40e8-9e40-d6f8c994aa58"
-  ],
+  "prevIds": ["c80098b4-de6c-40e8-9e40-d6f8c994aa58"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "source_type"
-      ],
+      "statementTarget": ["enum", "public", "source_type"],
       "writes": [
         "s|enum|public.source_type",
         "n|enum|public.source_type",
         "e|enum|public.source_type",
         "n|type|public.source_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "github_repos"
-      ],
+      "statementTarget": ["table", "public", "github_repos"],
       "writes": [
         "s|tbl|public.github_repos",
         "n|tbl|public.github_repos",
@@ -40,17 +28,11 @@
         "n|rel|public.github_repos_pkey",
         "n|rel|public.github_repos_project_repo_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "kb_chunks"
-      ],
+      "statementTarget": ["table", "public", "kb_chunks"],
       "writes": [
         "s|tbl|public.kb_chunks",
         "n|tbl|public.kb_chunks",
@@ -61,10 +43,7 @@
         "n|rel|public.knowledge_document_chunk_unique",
         "n|rel|public.knowledge_repo_chunk_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.source_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.source_type"]
     },
     {
       "statementType": "create_index",
@@ -88,11 +67,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "github_repos"
-      ],
+      "statementTarget": ["table", "public", "github_repos"],
       "writes": [
         "s|fk|public.github_repos.github_repos_project_fk",
         "n|fk|public.github_repos.github_repos_project_fk",
@@ -113,11 +88,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "github_repos"
-      ],
+      "statementTarget": ["table", "public", "github_repos"],
       "writes": [
         "s|fk|public.github_repos.github_repos_org_fk",
         "n|fk|public.github_repos.github_repos_org_fk",
@@ -136,11 +107,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "kb_chunks"
-      ],
+      "statementTarget": ["table", "public", "kb_chunks"],
       "writes": [
         "s|fk|public.kb_chunks.kb_chunks_project_id_projects_id_fkey",
         "n|fk|public.kb_chunks.kb_chunks_project_id_projects_id_fkey",
@@ -159,11 +126,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "kb_chunks"
-      ],
+      "statementTarget": ["table", "public", "kb_chunks"],
       "writes": [
         "s|fk|public.kb_chunks.kb_chunks_document_id_documents_id_fkey",
         "n|fk|public.kb_chunks.kb_chunks_document_id_documents_id_fkey",
@@ -182,11 +145,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "kb_chunks"
-      ],
+      "statementTarget": ["table", "public", "kb_chunks"],
       "writes": [
         "s|fk|public.kb_chunks.kb_chunks_repo_id_github_repos_id_fkey",
         "n|fk|public.kb_chunks.kb_chunks_repo_id_github_repos_id_fkey",
@@ -228,10 +187,7 @@
       "row": {
         "schema": "public",
         "name": "source_type",
-        "values": [
-          "document",
-          "github"
-        ],
+        "values": ["document", "github"],
         "entityType": "enums"
       }
     },
@@ -639,7 +595,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -650,16 +605,10 @@
         "table": "github_repos",
         "name": "github_repos_project_fk",
         "nameExplicit": true,
-        "columns": [
-          "project_id",
-          "org_id"
-        ],
+        "columns": ["project_id", "org_id"],
         "schemaTo": "public",
         "tableTo": "projects",
-        "columnsTo": [
-          "id",
-          "org_id"
-        ],
+        "columnsTo": ["id", "org_id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -672,14 +621,10 @@
         "table": "github_repos",
         "name": "github_repos_org_fk",
         "nameExplicit": true,
-        "columns": [
-          "org_id"
-        ],
+        "columns": ["org_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -692,14 +637,10 @@
         "table": "kb_chunks",
         "name": "kb_chunks_project_id_projects_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "project_id"
-        ],
+        "columns": ["project_id"],
         "schemaTo": "public",
         "tableTo": "projects",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -712,14 +653,10 @@
         "table": "kb_chunks",
         "name": "kb_chunks_document_id_documents_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "document_id"
-        ],
+        "columns": ["document_id"],
         "schemaTo": "public",
         "tableTo": "documents",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -732,14 +669,10 @@
         "table": "kb_chunks",
         "name": "kb_chunks_repo_id_github_repos_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "repo_id"
-        ],
+        "columns": ["repo_id"],
         "schemaTo": "public",
         "tableTo": "github_repos",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -751,9 +684,7 @@
         "schema": "public",
         "table": "github_repos",
         "name": "github_repos_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -764,9 +695,7 @@
         "schema": "public",
         "table": "kb_chunks",
         "name": "kb_chunks_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -778,11 +707,7 @@
         "table": "github_repos",
         "name": "github_repos_project_repo_unique",
         "nameExplicit": true,
-        "columns": [
-          "project_id",
-          "repo_owner",
-          "repo_name"
-        ],
+        "columns": ["project_id", "repo_owner", "repo_name"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -794,10 +719,7 @@
         "table": "kb_chunks",
         "name": "knowledge_document_chunk_unique",
         "nameExplicit": true,
-        "columns": [
-          "document_id",
-          "chunk_idx"
-        ],
+        "columns": ["document_id", "chunk_idx"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -809,10 +731,7 @@
         "table": "kb_chunks",
         "name": "knowledge_repo_chunk_unique",
         "nameExplicit": true,
-        "columns": [
-          "repo_id",
-          "chunk_idx"
-        ],
+        "columns": ["repo_id", "chunk_idx"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

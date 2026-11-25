@@ -16,6 +16,7 @@ import {
 import { ensureDefaultWorkspaceMembership } from "./workspace";
 
 export const auth = betterAuth({
+  appName: "workspace",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
 

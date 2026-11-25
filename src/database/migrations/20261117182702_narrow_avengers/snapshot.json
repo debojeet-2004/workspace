@@ -1,36 +1,24 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "acb0fa24-64b1-41d1-9819-54800e9a8ee4",
-  "prevIds": [
-    "feaeebb8-228d-44f0-a32a-ae7fa94cb61f"
-  ],
+  "prevIds": ["feaeebb8-228d-44f0-a32a-ae7fa94cb61f"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "doc_step"
-      ],
+      "statementTarget": ["enum", "public", "doc_step"],
       "writes": [
         "s|enum|public.doc_step",
         "n|enum|public.doc_step",
         "e|enum|public.doc_step",
         "n|type|public.doc_step"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "rename_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "document_processing_status"
-      ],
+      "statementTarget": ["enum", "public", "document_processing_status"],
       "writes": [
         "s|enum|public.document_processing_status",
         "n|enum|public.document_processing_status",
@@ -39,37 +27,22 @@
         "n|enum|public.doc_status",
         "n|type|public.doc_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "rename_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "documents",
-        "processing_status"
-      ],
+      "statementTarget": ["column", "public", "documents", "processing_status"],
       "writes": [
         "s|col|public.documents.processing_status",
         "n|col|public.documents.processing_status",
         "s|col|public.documents.status",
         "n|col|public.documents.status"
       ],
-      "reads": [
-        "n|tbl|public.documents",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.documents", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "documents",
-        "current_step"
-      ],
+      "statementTarget": ["column", "public", "documents", "current_step"],
       "writes": [
         "s|col|public.documents.current_step",
         "n|col|public.documents.current_step",
@@ -83,65 +56,37 @@
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "documents",
-        "trigger_id"
-      ],
+      "statementTarget": ["column", "public", "documents", "trigger_id"],
       "writes": [
         "s|col|public.documents.trigger_id",
         "n|col|public.documents.trigger_id",
         "e|col|public.documents.trigger_id"
       ],
-      "reads": [
-        "n|tbl|public.documents",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.documents", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "documents",
-        "page_count"
-      ],
+      "statementTarget": ["column", "public", "documents", "page_count"],
       "writes": [
         "s|col|public.documents.page_count",
         "n|col|public.documents.page_count",
         "e|col|public.documents.page_count"
       ],
-      "reads": [
-        "n|tbl|public.documents",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.documents", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "documents",
-        "chunk_count"
-      ],
+      "statementTarget": ["column", "public", "documents", "chunk_count"],
       "writes": [
         "s|col|public.documents.chunk_count",
         "n|col|public.documents.chunk_count",
         "e|col|public.documents.chunk_count"
       ],
-      "reads": [
-        "n|tbl|public.documents",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.documents", "n|sch|public"]
     },
     {
       "statementType": "recreate_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "doc_status"
-      ],
+      "statementTarget": ["enum", "public", "doc_status"],
       "writes": [
         "s|enum|public.doc_status",
         "n|enum|public.doc_status",
@@ -160,15 +105,8 @@
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "kb_chunks",
-        "embedding"
-      ],
-      "writes": [
-        "s|colprop|public.kb_chunks.embedding.notNull"
-      ],
+      "statementTarget": ["column", "public", "kb_chunks", "embedding"],
+      "writes": ["s|colprop|public.kb_chunks.embedding.notNull"],
       "reads": [
         "n|tbl|public.kb_chunks",
         "n|sch|public",
@@ -278,12 +216,7 @@
       "op": "alter",
       "key": "enums\u0000[\"public\",\"doc_status\"]",
       "set": {
-        "values": [
-          "pending",
-          "processing",
-          "processed",
-          "failed"
-        ]
+        "values": ["pending", "processing", "processed", "failed"]
       }
     },
     {
