@@ -1,0 +1,831 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "9fa17998-4bc5-4b3b-a9c5-97f3f66ea490",
+  "prevIds": [
+    "c80098b4-de6c-40e8-9e40-d6f8c994aa58"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "source_type"
+      ],
+      "writes": [
+        "s|enum|public.source_type",
+        "n|enum|public.source_type",
+        "e|enum|public.source_type",
+        "n|type|public.source_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_repos"
+      ],
+      "writes": [
+        "s|tbl|public.github_repos",
+        "n|tbl|public.github_repos",
+        "e|tbl|public.github_repos",
+        "n|rel|public.github_repos",
+        "n|type|public.github_repos",
+        "n|rel|public.github_repos_pkey",
+        "n|rel|public.github_repos_project_repo_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "kb_chunks"
+      ],
+      "writes": [
+        "s|tbl|public.kb_chunks",
+        "n|tbl|public.kb_chunks",
+        "e|tbl|public.kb_chunks",
+        "n|rel|public.kb_chunks",
+        "n|type|public.kb_chunks",
+        "n|rel|public.kb_chunks_pkey",
+        "n|rel|public.knowledge_document_chunk_unique",
+        "n|rel|public.knowledge_repo_chunk_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.source_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "kb_chunks",
+        "knowledge_project_idx"
+      ],
+      "writes": [
+        "s|idx|public.knowledge_project_idx",
+        "n|idx|public.knowledge_project_idx",
+        "e|idx|public.knowledge_project_idx",
+        "n|rel|public.knowledge_project_idx"
+      ],
+      "reads": [
+        "n|tbl|public.kb_chunks",
+        "n|sch|public",
+        "n|col|public.kb_chunks.project_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_repos"
+      ],
+      "writes": [
+        "s|fk|public.github_repos.github_repos_project_fk",
+        "n|fk|public.github_repos.github_repos_project_fk",
+        "e|fk|public.github_repos.github_repos_project_fk",
+        "n|con|public.github_repos.github_repos_project_fk"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.github_repos.project_id",
+        "n|col|public.github_repos.org_id",
+        "n|col|public.projects.id",
+        "n|col|public.projects.org_id",
+        "e|uniqueness|public.projects.id.org_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_repos"
+      ],
+      "writes": [
+        "s|fk|public.github_repos.github_repos_org_fk",
+        "n|fk|public.github_repos.github_repos_org_fk",
+        "e|fk|public.github_repos.github_repos_org_fk",
+        "n|con|public.github_repos.github_repos_org_fk"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.github_repos.org_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "kb_chunks"
+      ],
+      "writes": [
+        "s|fk|public.kb_chunks.kb_chunks_project_id_projects_id_fkey",
+        "n|fk|public.kb_chunks.kb_chunks_project_id_projects_id_fkey",
+        "e|fk|public.kb_chunks.kb_chunks_project_id_projects_id_fkey",
+        "n|con|public.kb_chunks.kb_chunks_project_id_projects_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.kb_chunks",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.kb_chunks.project_id",
+        "n|col|public.projects.id",
+        "e|uniqueness|public.projects.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "kb_chunks"
+      ],
+      "writes": [
+        "s|fk|public.kb_chunks.kb_chunks_document_id_documents_id_fkey",
+        "n|fk|public.kb_chunks.kb_chunks_document_id_documents_id_fkey",
+        "e|fk|public.kb_chunks.kb_chunks_document_id_documents_id_fkey",
+        "n|con|public.kb_chunks.kb_chunks_document_id_documents_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.kb_chunks",
+        "n|sch|public",
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|col|public.kb_chunks.document_id",
+        "n|col|public.documents.id",
+        "e|uniqueness|public.documents.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "kb_chunks"
+      ],
+      "writes": [
+        "s|fk|public.kb_chunks.kb_chunks_repo_id_github_repos_id_fkey",
+        "n|fk|public.kb_chunks.kb_chunks_repo_id_github_repos_id_fkey",
+        "e|fk|public.kb_chunks.kb_chunks_repo_id_github_repos_id_fkey",
+        "n|con|public.kb_chunks.kb_chunks_repo_id_github_repos_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.kb_chunks",
+        "n|sch|public",
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|col|public.kb_chunks.repo_id",
+        "n|col|public.github_repos.id",
+        "e|uniqueness|public.github_repos.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "github_repos",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "kb_chunks",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "source_type",
+        "values": [
+          "document",
+          "github"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "org_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "project_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "repo_owner",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "repo_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "full_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "installation_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "access_token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "webhook_secret",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "default_branch",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "'main'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "last_synced_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "project_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "source_type",
+        "type": "source_type",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "document_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "repo_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "chunk_idx",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "content",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "embedding",
+        "type": "vector(768)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "metadata",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "knowledge_project_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "project_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repos_project_fk",
+        "nameExplicit": true,
+        "columns": [
+          "project_id",
+          "org_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": [
+          "id",
+          "org_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repos_org_fk",
+        "nameExplicit": true,
+        "columns": [
+          "org_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "kb_chunks_project_id_projects_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "project_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "kb_chunks_document_id_documents_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "document_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "documents",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "kb_chunks_repo_id_github_repos_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "repo_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "github_repos",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repos_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "kb_chunks_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repos_project_repo_unique",
+        "nameExplicit": true,
+        "columns": [
+          "project_id",
+          "repo_owner",
+          "repo_name"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "knowledge_document_chunk_unique",
+        "nameExplicit": true,
+        "columns": [
+          "document_id",
+          "chunk_idx"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "knowledge_repo_chunk_unique",
+        "nameExplicit": true,
+        "columns": [
+          "repo_id",
+          "chunk_idx"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "kb_source_check",
+        "value": "\n        (\n          \"source_type\" = 'document'\n          AND \"document_id\" IS NOT NULL\n          AND \"repo_id\" IS NULL\n        )\n        OR\n        (\n          \"source_type\" = 'github'\n          AND \"repo_id\" IS NOT NULL\n          AND \"document_id\" IS NULL\n        )\n      ",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

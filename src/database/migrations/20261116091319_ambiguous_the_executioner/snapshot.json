@@ -1,0 +1,56 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "70c98209-2fa0-4564-b41c-08496ee5e991",
+  "prevIds": ["864c2f95-9c31-44b5-baa8-c0739bcfe8f3"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "issues", "content"],
+      "writes": [
+        "s|col|public.issues.content",
+        "n|col|public.issues.content",
+        "e|col|public.issues.content"
+      ],
+      "reads": ["n|tbl|public.issues", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "issues", "type"],
+      "writes": ["s|colprop|public.issues.type.default"],
+      "reads": [
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|col|public.issues.type",
+        "n|enum|public.issue_type"
+      ],
+      "sqlHash": "176b2a78a2f9d3ff"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issues",
+        "name": "content",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"issues\",\"type\"]",
+      "set": {
+        "default": "'feature'"
+      }
+    }
+  ]
+}

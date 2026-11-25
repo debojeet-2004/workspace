@@ -1,0 +1,167 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b968453b-bf3f-4b35-b0f4-3dbfd9af7882",
+  "prevIds": [
+    "70c98209-2fa0-4564-b41c-08496ee5e991"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": [
+        "table",
+        "public",
+        "documents"
+      ],
+      "writes": [
+        "s|fk|public.documents.documents_project_id_projects_id_fkey",
+        "n|fk|public.documents.documents_project_id_projects_id_fkey",
+        "n|con|public.documents.documents_project_id_projects_id_fkey",
+        "s|fk|public.documents.documents_project_fk",
+        "n|fk|public.documents.documents_project_fk",
+        "n|con|public.documents.documents_project_fk"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "e|col|public.documents.project_id",
+        "e|col|public.documents.org_id"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "documents",
+        "org_id"
+      ],
+      "writes": [
+        "s|col|public.documents.org_id",
+        "n|col|public.documents.org_id",
+        "e|col|public.documents.org_id"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "documents",
+        "file_size"
+      ],
+      "writes": [
+        "s|colprop|public.documents.file_size.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|col|public.documents.file_size"
+      ],
+      "sqlHash": "c24cd2fd3bddc0aa"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "documents",
+        "storage_path"
+      ],
+      "writes": [
+        "s|colprop|public.documents.storage_path.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|col|public.documents.storage_path"
+      ],
+      "sqlHash": "546d78a89df72ce0"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "documents"
+      ],
+      "writes": [
+        "s|fk|public.documents.documents_project_fk",
+        "n|fk|public.documents.documents_project_fk",
+        "e|fk|public.documents.documents_project_fk",
+        "n|con|public.documents.documents_project_fk"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.documents.project_id",
+        "n|col|public.documents.org_id",
+        "n|col|public.projects.id",
+        "n|col|public.projects.org_id",
+        "e|uniqueness|public.projects.id.org_id"
+      ],
+      "sqlHash": "4114c02e7183be34"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"documents\",\"documents_project_id_projects_id_fkey\"]",
+      "set": {
+        "name": "documents_project_fk"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "documents",
+        "name": "org_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"documents\",\"file_size\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"documents\",\"storage_path\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"documents\",\"documents_project_fk\"]",
+      "set": {
+        "nameExplicit": true,
+        "columns": [
+          "project_id",
+          "org_id"
+        ],
+        "columnsTo": [
+          "id",
+          "org_id"
+        ]
+      }
+    }
+  ]
+}

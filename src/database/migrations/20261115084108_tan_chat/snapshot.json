@@ -1,0 +1,65 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "96bfc37e-36de-4fb3-88c8-551df48e515e",
+  "prevIds": ["563f2906-9b31-4dd0-9765-43afd92189cf"],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "account", "id"],
+      "writes": ["s|colprop|public.account.id.default"],
+      "reads": [
+        "n|tbl|public.account",
+        "n|sch|public",
+        "n|col|public.account.id"
+      ],
+      "sqlHash": "944e214f7cabe961"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "session", "id"],
+      "writes": ["s|colprop|public.session.id.default"],
+      "reads": [
+        "n|tbl|public.session",
+        "n|sch|public",
+        "n|col|public.session.id"
+      ],
+      "sqlHash": "8c836e801a1d0223"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "verification", "id"],
+      "writes": ["s|colprop|public.verification.id.default"],
+      "reads": [
+        "n|tbl|public.verification",
+        "n|sch|public",
+        "n|col|public.verification.id"
+      ],
+      "sqlHash": "48a27be6931acb8b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"account\",\"id\"]",
+      "set": {
+        "default": "gen_random_uuid()"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"session\",\"id\"]",
+      "set": {
+        "default": "gen_random_uuid()"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"verification\",\"id\"]",
+      "set": {
+        "default": "gen_random_uuid()"
+      }
+    }
+  ]
+}

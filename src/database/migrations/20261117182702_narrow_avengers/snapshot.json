@@ -1,0 +1,304 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "acb0fa24-64b1-41d1-9819-54800e9a8ee4",
+  "prevIds": [
+    "feaeebb8-228d-44f0-a32a-ae7fa94cb61f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "doc_step"
+      ],
+      "writes": [
+        "s|enum|public.doc_step",
+        "n|enum|public.doc_step",
+        "e|enum|public.doc_step",
+        "n|type|public.doc_step"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "document_processing_status"
+      ],
+      "writes": [
+        "s|enum|public.document_processing_status",
+        "n|enum|public.document_processing_status",
+        "n|type|public.document_processing_status",
+        "s|enum|public.doc_status",
+        "n|enum|public.doc_status",
+        "n|type|public.doc_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "documents",
+        "processing_status"
+      ],
+      "writes": [
+        "s|col|public.documents.processing_status",
+        "n|col|public.documents.processing_status",
+        "s|col|public.documents.status",
+        "n|col|public.documents.status"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "documents",
+        "current_step"
+      ],
+      "writes": [
+        "s|col|public.documents.current_step",
+        "n|col|public.documents.current_step",
+        "e|col|public.documents.current_step"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|enum|public.doc_step"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "documents",
+        "trigger_id"
+      ],
+      "writes": [
+        "s|col|public.documents.trigger_id",
+        "n|col|public.documents.trigger_id",
+        "e|col|public.documents.trigger_id"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "documents",
+        "page_count"
+      ],
+      "writes": [
+        "s|col|public.documents.page_count",
+        "n|col|public.documents.page_count",
+        "e|col|public.documents.page_count"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "documents",
+        "chunk_count"
+      ],
+      "writes": [
+        "s|col|public.documents.chunk_count",
+        "n|col|public.documents.chunk_count",
+        "e|col|public.documents.chunk_count"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "doc_status"
+      ],
+      "writes": [
+        "s|enum|public.doc_status",
+        "n|enum|public.doc_status",
+        "e|enum|public.doc_status",
+        "n|type|public.doc_status",
+        "s|colprop|public.documents.status.type",
+        "s|colprop|public.documents.status.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|col|public.documents.status"
+      ],
+      "sqlHash": "7261ba79bc35ef1d"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "kb_chunks",
+        "embedding"
+      ],
+      "writes": [
+        "s|colprop|public.kb_chunks.embedding.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.kb_chunks",
+        "n|sch|public",
+        "n|col|public.kb_chunks.embedding"
+      ],
+      "sqlHash": "06aca33cf6992aeb"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "enums\u0000[\"public\",\"document_processing_status\"]",
+      "set": {
+        "name": "doc_status"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"documents\",\"processing_status\"]",
+      "set": {
+        "name": "status"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "doc_step",
+        "values": [
+          "pending",
+          "uploading",
+          "uploaded",
+          "parsing",
+          "chunking",
+          "embedding",
+          "completed",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "documents",
+        "name": "current_step",
+        "type": "doc_step",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'uploading'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "documents",
+        "name": "trigger_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "documents",
+        "name": "page_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "documents",
+        "name": "chunk_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"doc_status\"]",
+      "set": {
+        "values": [
+          "pending",
+          "processing",
+          "processed",
+          "failed"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"documents\",\"status\"]",
+      "set": {
+        "default": "'pending'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"kb_chunks\",\"embedding\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

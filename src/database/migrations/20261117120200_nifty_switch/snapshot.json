@@ -1,0 +1,58 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "510be5a5-9115-47e0-ae29-611c4c708968",
+  "prevIds": [
+    "9fa17998-4bc5-4b3b-a9c5-97f3f66ea490"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "document_processing_status"
+      ],
+      "writes": [
+        "s|enum|public.document_processing_status",
+        "n|enum|public.document_processing_status",
+        "e|enum|public.document_processing_status",
+        "n|type|public.document_processing_status",
+        "s|colprop|public.documents.processing_status.type",
+        "s|colprop|public.documents.processing_status.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|col|public.documents.processing_status"
+      ],
+      "sqlHash": "628e3fed8facd7f8"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"document_processing_status\"]",
+      "set": {
+        "values": [
+          "uploading",
+          "uploaded",
+          "parsing",
+          "chunking",
+          "embedding",
+          "completed",
+          "failed"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"documents\",\"processing_status\"]",
+      "set": {
+        "default": "'uploading'"
+      }
+    }
+  ]
+}

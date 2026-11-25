@@ -1,0 +1,1078 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "97dd93ac-7099-4a4a-98e2-311b3b1d475c",
+  "prevIds": [
+    "dff82b04-c4ba-40df-9d1c-d1540fb3ac8c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "github_sync_status"
+      ],
+      "writes": [
+        "s|enum|public.github_sync_status",
+        "n|enum|public.github_sync_status",
+        "e|enum|public.github_sync_status",
+        "n|type|public.github_sync_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_installations"
+      ],
+      "writes": [
+        "s|tbl|public.github_installations",
+        "n|tbl|public.github_installations",
+        "e|tbl|public.github_installations",
+        "n|rel|public.github_installations",
+        "n|type|public.github_installations",
+        "n|rel|public.github_installations_pkey",
+        "n|rel|public.github_installation_id_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_repos"
+      ],
+      "writes": [
+        "s|fk|public.github_repos.github_repos_project_fk",
+        "n|fk|public.github_repos.github_repos_project_fk",
+        "e|fk|public.github_repos.github_repos_project_fk",
+        "n|con|public.github_repos.github_repos_project_fk"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "e|col|public.github_repos.project_id",
+        "e|col|public.github_repos.org_id"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_repos"
+      ],
+      "writes": [
+        "s|uq|public.github_repos.github_repos_project_repo_unique",
+        "n|uq|public.github_repos.github_repos_project_repo_unique",
+        "e|uq|public.github_repos.github_repos_project_repo_unique",
+        "n|con|public.github_repos.github_repos_project_repo_unique",
+        "n|rel|public.github_repos_project_repo_unique"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "e|col|public.github_repos.project_id",
+        "e|col|public.github_repos.repo_owner",
+        "e|col|public.github_repos.repo_name"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.github_repos.project_id.repo_name.repo_owner"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_repos"
+      ],
+      "writes": [
+        "s|fk|public.github_repos.github_repos_org_fk",
+        "n|fk|public.github_repos.github_repos_org_fk",
+        "n|con|public.github_repos.github_repos_org_fk",
+        "s|fk|public.github_repos.github_repos_org_id_organizations_id_fkey",
+        "n|fk|public.github_repos.github_repos_org_id_organizations_id_fkey",
+        "n|con|public.github_repos.github_repos_org_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "e|col|public.github_repos.org_id"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "installation_ref_id"
+      ],
+      "writes": [
+        "s|col|public.github_repos.installation_ref_id",
+        "n|col|public.github_repos.installation_ref_id",
+        "e|col|public.github_repos.installation_ref_id"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "github_repository_id"
+      ],
+      "writes": [
+        "s|col|public.github_repos.github_repository_id",
+        "n|col|public.github_repos.github_repository_id",
+        "e|col|public.github_repos.github_repository_id"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "is_private"
+      ],
+      "writes": [
+        "s|col|public.github_repos.is_private",
+        "n|col|public.github_repos.is_private",
+        "e|col|public.github_repos.is_private"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "sync_status"
+      ],
+      "writes": [
+        "s|col|public.github_repos.sync_status",
+        "n|col|public.github_repos.sync_status",
+        "e|col|public.github_repos.sync_status"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|enum|public.github_sync_status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "last_commit_sha"
+      ],
+      "writes": [
+        "s|col|public.github_repos.last_commit_sha",
+        "n|col|public.github_repos.last_commit_sha",
+        "e|col|public.github_repos.last_commit_sha"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "trigger_run_id"
+      ],
+      "writes": [
+        "s|col|public.github_repos.trigger_run_id",
+        "n|col|public.github_repos.trigger_run_id",
+        "e|col|public.github_repos.trigger_run_id"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "error_message"
+      ],
+      "writes": [
+        "s|col|public.github_repos.error_message",
+        "n|col|public.github_repos.error_message",
+        "e|col|public.github_repos.error_message"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "deleted_at"
+      ],
+      "writes": [
+        "s|col|public.github_repos.deleted_at",
+        "n|col|public.github_repos.deleted_at",
+        "e|col|public.github_repos.deleted_at"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "installation_id"
+      ],
+      "writes": [
+        "s|col|public.github_repos.installation_id",
+        "n|col|public.github_repos.installation_id",
+        "e|col|public.github_repos.installation_id"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "access_token"
+      ],
+      "writes": [
+        "s|col|public.github_repos.access_token",
+        "n|col|public.github_repos.access_token",
+        "e|col|public.github_repos.access_token"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "webhook_secret"
+      ],
+      "writes": [
+        "s|col|public.github_repos.webhook_secret",
+        "n|col|public.github_repos.webhook_secret",
+        "e|col|public.github_repos.webhook_secret"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "last_synced_at"
+      ],
+      "writes": [
+        "s|colprop|public.github_repos.last_synced_at.type",
+        "s|colprop|public.github_repos.last_synced_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|col|public.github_repos.last_synced_at"
+      ],
+      "sqlHash": "179f019a17d6ffb5"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "created_at"
+      ],
+      "writes": [
+        "s|colprop|public.github_repos.created_at.type",
+        "s|colprop|public.github_repos.created_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|col|public.github_repos.created_at"
+      ],
+      "sqlHash": "6755e80481386c30"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "github_repos",
+        "updated_at"
+      ],
+      "writes": [
+        "s|colprop|public.github_repos.updated_at.type",
+        "s|colprop|public.github_repos.updated_at.default"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|col|public.github_repos.updated_at"
+      ],
+      "sqlHash": "6e3bc12ef05b9fa8"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_repos"
+      ],
+      "writes": [
+        "s|uq|public.github_repos.github_project_repo_unique",
+        "n|uq|public.github_repos.github_project_repo_unique",
+        "e|uq|public.github_repos.github_project_repo_unique",
+        "n|con|public.github_repos.github_project_repo_unique",
+        "n|rel|public.github_project_repo_unique"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|col|public.github_repos.project_id",
+        "n|col|public.github_repos.github_repository_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "github_repos",
+        "github_repo_project_idx"
+      ],
+      "writes": [
+        "s|idx|public.github_repo_project_idx",
+        "n|idx|public.github_repo_project_idx",
+        "e|idx|public.github_repo_project_idx",
+        "n|rel|public.github_repo_project_idx"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|col|public.github_repos.project_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "github_repos",
+        "github_repo_org_idx"
+      ],
+      "writes": [
+        "s|idx|public.github_repo_org_idx",
+        "n|idx|public.github_repo_org_idx",
+        "e|idx|public.github_repo_org_idx",
+        "n|rel|public.github_repo_org_idx"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|col|public.github_repos.org_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "github_repos",
+        "github_repo_installation_idx"
+      ],
+      "writes": [
+        "s|idx|public.github_repo_installation_idx",
+        "n|idx|public.github_repo_installation_idx",
+        "e|idx|public.github_repo_installation_idx",
+        "n|rel|public.github_repo_installation_idx"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|col|public.github_repos.installation_ref_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_repos"
+      ],
+      "writes": [
+        "s|fk|public.github_repos.github_repos_project_id_projects_id_fkey",
+        "n|fk|public.github_repos.github_repos_project_id_projects_id_fkey",
+        "e|fk|public.github_repos.github_repos_project_id_projects_id_fkey",
+        "n|con|public.github_repos.github_repos_project_id_projects_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.github_repos.project_id",
+        "n|col|public.projects.id",
+        "e|uniqueness|public.projects.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_repos"
+      ],
+      "writes": [
+        "s|fk|public.github_repos.github_repos_installation_ref_id_github_installations_id_fkey",
+        "n|fk|public.github_repos.github_repos_installation_ref_id_github_installations_id_fkey",
+        "e|fk|public.github_repos.github_repos_installation_ref_id_github_installations_id_fkey",
+        "n|con|public.github_repos.github_repos_installation_ref_id_github_installations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.github_repos",
+        "n|sch|public",
+        "n|tbl|public.github_installations",
+        "n|sch|public",
+        "n|col|public.github_repos.installation_ref_id",
+        "n|col|public.github_installations.id",
+        "e|uniqueness|public.github_installations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "github_installations"
+      ],
+      "writes": [
+        "s|fk|public.github_installations.github_installations_org_id_organizations_id_fkey",
+        "n|fk|public.github_installations.github_installations_org_id_organizations_id_fkey",
+        "e|fk|public.github_installations.github_installations_org_id_organizations_id_fkey",
+        "n|con|public.github_installations.github_installations_org_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.github_installations",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.github_installations.org_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"github_repos\",\"github_repos_org_fk\"]",
+      "set": {
+        "name": "github_repos_org_id_organizations_id_fkey"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "github_installations",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "github_sync_status",
+        "values": [
+          "pending",
+          "syncing",
+          "processed",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "installation_ref_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repository_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "is_private",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "sync_status",
+        "type": "github_sync_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "last_commit_sha",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "trigger_run_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "error_message",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "org_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "installation_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "account_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "account_login",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "account_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "permissions",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "suspended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "uninstalled_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repo_project_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "project_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repo_org_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "org_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repo_installation_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "installation_ref_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repos_project_id_projects_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "project_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_repos_installation_ref_id_github_installations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "installation_ref_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "github_installations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "github_installations_org_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "org_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "github_installations_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_repos",
+        "name": "github_project_repo_unique",
+        "nameExplicit": true,
+        "columns": [
+          "project_id",
+          "github_repository_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "github_installations",
+        "name": "github_installation_id_unique",
+        "nameExplicit": true,
+        "columns": [
+          "installation_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"github_repos\",\"installation_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"github_repos\",\"access_token\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"github_repos\",\"webhook_secret\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"github_repos\",\"github_repos_project_fk\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"github_repos\",\"github_repos_project_repo_unique\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"github_repos\",\"last_synced_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"github_repos\",\"created_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"github_repos\",\"updated_at\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"github_repos\",\"github_repos_org_id_organizations_id_fkey\"]",
+      "set": {
+        "nameExplicit": false
+      }
+    }
+  ]
+}

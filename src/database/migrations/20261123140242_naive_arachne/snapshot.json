@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "9ae9e6cf-efe8-43bf-bb80-1223d2f2f151",
+  "prevIds": [
+    "42185e6f-bd0b-4f9c-83f7-d1273af72d71"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "projects"
+      ],
+      "writes": [
+        "s|uq|public.projects.projects_slug_key",
+        "n|uq|public.projects.projects_slug_key",
+        "e|uq|public.projects.projects_slug_key",
+        "n|con|public.projects.projects_slug_key",
+        "n|rel|public.projects_slug_key"
+      ],
+      "reads": [
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.projects.slug"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "projects",
+        "name": "projects_slug_key",
+        "nameExplicit": false,
+        "columns": [
+          "slug"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

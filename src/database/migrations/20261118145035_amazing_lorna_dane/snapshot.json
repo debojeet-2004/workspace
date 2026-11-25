@@ -1,0 +1,86 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "dff82b04-c4ba-40df-9d1c-d1540fb3ac8c",
+  "prevIds": [
+    "acb0fa24-64b1-41d1-9819-54800e9a8ee4"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "kb_chunks",
+        "embedding"
+      ],
+      "writes": [
+        "s|colprop|public.kb_chunks.embedding.type",
+        "s|colprop|public.kb_chunks.embedding.default"
+      ],
+      "reads": [
+        "n|tbl|public.kb_chunks",
+        "n|sch|public",
+        "n|col|public.kb_chunks.embedding"
+      ],
+      "sqlHash": "fa76a351d2f1778e"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "kb_chunks",
+        "embeddingIndex"
+      ],
+      "writes": [
+        "s|idx|public.embeddingIndex",
+        "n|idx|public.embeddingIndex",
+        "e|idx|public.embeddingIndex",
+        "n|rel|public.embeddingIndex"
+      ],
+      "reads": [
+        "n|tbl|public.kb_chunks",
+        "n|sch|public",
+        "n|col|public.kb_chunks.embedding"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "kb_chunks",
+        "name": "embeddingIndex",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "embedding",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "vector_cosine_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "hnsw",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"kb_chunks\",\"embedding\"]",
+      "set": {
+        "type": "vector(1024)"
+      }
+    }
+  ]
+}

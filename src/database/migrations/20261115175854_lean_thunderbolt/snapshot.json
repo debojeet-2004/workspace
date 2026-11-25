@@ -1,0 +1,479 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "864c2f95-9c31-44b5-baa8-c0739bcfe8f3",
+  "prevIds": ["c380539a-1b59-43a4-b1dc-fb942c1283cf"],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "project_members"],
+      "writes": [
+        "s|fk|public.project_members.project_members_project_id_projects_id_fkey",
+        "n|fk|public.project_members.project_members_project_id_projects_id_fkey",
+        "e|fk|public.project_members.project_members_project_id_projects_id_fkey",
+        "n|con|public.project_members.project_members_project_id_projects_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.project_members",
+        "n|sch|public",
+        "e|col|public.project_members.project_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "project_members"],
+      "writes": [
+        "s|fk|public.project_members.project_members_user_id_users_id_fkey",
+        "n|fk|public.project_members.project_members_user_id_users_id_fkey",
+        "e|fk|public.project_members.project_members_user_id_users_id_fkey",
+        "n|con|public.project_members.project_members_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.project_members",
+        "n|sch|public",
+        "e|col|public.project_members.user_id"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": ["table", "public", "projects"],
+      "writes": [
+        "s|uq|public.projects.projects_slug_key",
+        "n|uq|public.projects.projects_slug_key",
+        "e|uq|public.projects.projects_slug_key",
+        "n|con|public.projects.projects_slug_key",
+        "n|rel|public.projects_slug_key"
+      ],
+      "reads": [
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "e|col|public.projects.slug"
+      ],
+      "sharedWrites": ["e|uniqueness|public.projects.slug"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "project_members", "org_id"],
+      "writes": [
+        "s|col|public.project_members.org_id",
+        "n|col|public.project_members.org_id",
+        "e|col|public.project_members.org_id"
+      ],
+      "reads": ["n|tbl|public.project_members", "n|sch|public"]
+    },
+    {
+      "statementType": "recreate_enum",
+      "statementTarget": ["enum", "public", "document_processing_status"],
+      "writes": [
+        "s|enum|public.document_processing_status",
+        "n|enum|public.document_processing_status",
+        "e|enum|public.document_processing_status",
+        "n|type|public.document_processing_status",
+        "s|colprop|public.documents.processing_status.type",
+        "s|colprop|public.documents.processing_status.default"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|col|public.documents.processing_status"
+      ],
+      "sqlHash": "8d1baa35577afd83"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "issues", "created_by"],
+      "writes": ["s|colprop|public.issues.created_by.notNull"],
+      "reads": [
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|col|public.issues.created_by"
+      ],
+      "sqlHash": "819aba516f69b07e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "documents", "uploaded_by"],
+      "writes": ["s|colprop|public.documents.uploaded_by.notNull"],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|col|public.documents.uploaded_by"
+      ],
+      "sqlHash": "72a6466336279674"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": ["table", "public", "members"],
+      "writes": [
+        "s|uq|public.members.members_org_user_unique",
+        "n|uq|public.members.members_org_user_unique",
+        "e|uq|public.members.members_org_user_unique",
+        "n|con|public.members.members_org_user_unique",
+        "n|rel|public.members_org_user_unique"
+      ],
+      "reads": [
+        "n|tbl|public.members",
+        "n|sch|public",
+        "n|col|public.members.organization_id",
+        "n|col|public.members.user_id"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": ["table", "public", "projects"],
+      "writes": [
+        "s|uq|public.projects.projects_org_slug_unique",
+        "n|uq|public.projects.projects_org_slug_unique",
+        "e|uq|public.projects.projects_org_slug_unique",
+        "n|con|public.projects.projects_org_slug_unique",
+        "n|rel|public.projects_org_slug_unique"
+      ],
+      "reads": [
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.projects.org_id",
+        "n|col|public.projects.slug"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": ["table", "public", "projects"],
+      "writes": [
+        "s|uq|public.projects.projects_id_org_unique",
+        "n|uq|public.projects.projects_id_org_unique",
+        "e|uq|public.projects.projects_id_org_unique",
+        "n|con|public.projects.projects_id_org_unique",
+        "n|rel|public.projects_id_org_unique"
+      ],
+      "reads": [
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.projects.id",
+        "n|col|public.projects.org_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "project_members",
+        "project_members_user_idx"
+      ],
+      "writes": [
+        "s|idx|public.project_members_user_idx",
+        "n|idx|public.project_members_user_idx",
+        "e|idx|public.project_members_user_idx",
+        "n|rel|public.project_members_user_idx"
+      ],
+      "reads": [
+        "n|tbl|public.project_members",
+        "n|sch|public",
+        "n|col|public.project_members.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "session"],
+      "writes": [
+        "s|fk|public.session.session_active_organization_id_organizations_id_fkey",
+        "n|fk|public.session.session_active_organization_id_organizations_id_fkey",
+        "e|fk|public.session.session_active_organization_id_organizations_id_fkey",
+        "n|con|public.session.session_active_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.session",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.session.active_organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "project_members"],
+      "writes": [
+        "s|fk|public.project_members.project_members_project_fk",
+        "n|fk|public.project_members.project_members_project_fk",
+        "e|fk|public.project_members.project_members_project_fk",
+        "n|con|public.project_members.project_members_project_fk"
+      ],
+      "reads": [
+        "n|tbl|public.project_members",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.project_members.project_id",
+        "n|col|public.project_members.org_id",
+        "n|col|public.projects.id",
+        "n|col|public.projects.org_id",
+        "e|uniqueness|public.projects.id.org_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "project_members"],
+      "writes": [
+        "s|fk|public.project_members.project_members_member_fk",
+        "n|fk|public.project_members.project_members_member_fk",
+        "e|fk|public.project_members.project_members_member_fk",
+        "n|con|public.project_members.project_members_member_fk"
+      ],
+      "reads": [
+        "n|tbl|public.project_members",
+        "n|sch|public",
+        "n|tbl|public.members",
+        "n|sch|public",
+        "n|col|public.project_members.org_id",
+        "n|col|public.project_members.user_id",
+        "n|col|public.members.organization_id",
+        "n|col|public.members.user_id",
+        "e|uniqueness|public.members.organization_id.user_id"
+      ]
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": ["table", "public", "issues"],
+      "writes": [
+        "s|fk|public.issues.issues_created_by_users_id_fkey",
+        "n|fk|public.issues.issues_created_by_users_id_fkey",
+        "e|fk|public.issues.issues_created_by_users_id_fkey",
+        "n|con|public.issues.issues_created_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.issues.created_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ],
+      "sqlHash": "3f4bc831e7cc9a5a"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": ["table", "public", "documents"],
+      "writes": [
+        "s|fk|public.documents.documents_project_id_projects_id_fkey",
+        "n|fk|public.documents.documents_project_id_projects_id_fkey",
+        "e|fk|public.documents.documents_project_id_projects_id_fkey",
+        "n|con|public.documents.documents_project_id_projects_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.documents.project_id",
+        "n|col|public.projects.id",
+        "e|uniqueness|public.projects.id"
+      ],
+      "sqlHash": "e6038284fd2fada6"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": ["table", "public", "documents"],
+      "writes": [
+        "s|fk|public.documents.documents_uploaded_by_users_id_fkey",
+        "n|fk|public.documents.documents_uploaded_by_users_id_fkey",
+        "e|fk|public.documents.documents_uploaded_by_users_id_fkey",
+        "n|con|public.documents.documents_uploaded_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.documents",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.documents.uploaded_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ],
+      "sqlHash": "d05f3f23de9001a9"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_members",
+        "name": "org_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_members",
+        "name": "project_members_user_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "session",
+        "name": "session_active_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": ["active_organization_id"],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_members",
+        "name": "project_members_project_fk",
+        "nameExplicit": true,
+        "columns": ["project_id", "org_id"],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": ["id", "org_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_members",
+        "name": "project_members_member_fk",
+        "nameExplicit": true,
+        "columns": ["org_id", "user_id"],
+        "schemaTo": "public",
+        "tableTo": "members",
+        "columnsTo": ["organization_id", "user_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "members",
+        "name": "members_org_user_unique",
+        "nameExplicit": true,
+        "columns": ["organization_id", "user_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "projects",
+        "name": "projects_org_slug_unique",
+        "nameExplicit": true,
+        "columns": ["org_id", "slug"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "projects",
+        "name": "projects_id_org_unique",
+        "nameExplicit": true,
+        "columns": ["id", "org_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"project_members\",\"project_members_project_id_projects_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"project_members\",\"project_members_user_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"projects\",\"projects_slug_key\"]"
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"document_processing_status\"]",
+      "set": {
+        "values": ["pending", "uploading", "uploaded", "failed"]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"issues\",\"created_by\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"documents\",\"uploaded_by\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"issues\",\"issues_created_by_users_id_fkey\"]",
+      "set": {
+        "onDelete": "SET NULL"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"documents\",\"documents_project_id_projects_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"documents\",\"documents_uploaded_by_users_id_fkey\"]",
+      "set": {
+        "onDelete": "SET NULL"
+      }
+    }
+  ]
+}

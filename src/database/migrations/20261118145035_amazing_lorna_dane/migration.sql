@@ -1,0 +1,2 @@
+ALTER TABLE "kb_chunks" ALTER COLUMN "embedding" SET DATA TYPE vector(1024) USING "embedding"::vector(1024);--> statement-breakpoint
+CREATE INDEX "embeddingIndex" ON "kb_chunks" USING hnsw ("embedding" vector_cosine_ops);
