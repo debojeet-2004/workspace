@@ -35,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         inter.variable,
       )}
     >
-      <body className="min-h-full flex flex-col" >
+      <body className="min-h-full flex flex-col">
         <AppProvider>{children}</AppProvider>
       </body>
     </html>

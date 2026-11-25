@@ -1,6 +1,7 @@
 "use server";
 
-import { getProjects } from "@/database/dbOps/projects/action";
+import { getProjects } from "@/database/repositories/projects/action";
+import { validateUserInOrg } from "@/database/repositories/validation";
 
 export type projectType = {
   id: string;
@@ -19,12 +20,10 @@ export type ProjectsResponse = {
   success: boolean;
   errormessage?: string;
   data: {
-    projects:projectType[]
+    projects: projectType[];
     hasMore: boolean;
   } | null;
 };
-
-
 
 export const get_projects = async ({
   orgId,
@@ -36,30 +35,33 @@ export const get_projects = async ({
   userId: string;
   page?: string;
   limit?: string;
-}) : Promise<ProjectsResponse> => {
+}): Promise<ProjectsResponse> => {
   try {
-
     if (!orgId || !userId) {
       throw new Error("Organization ID and User ID are required.");
+    }
+
+    const membership = await validateUserInOrg(orgId, userId);
+
+    if (!membership.success) {
+      return {
+        success: false,
+        errormessage: "User is not a member of this organization.",
+        data: null,
+      };
     }
 
     const pageNumber = Number(page ?? 1);
     const limitNumber = Number(limit ?? 10);
 
-    const projects = await getProjects(
-      orgId,
-      userId,
-      pageNumber,
-      limitNumber,
-    );
-
+    const projects = await getProjects(orgId, userId, pageNumber, limitNumber);
 
     return {
       success: true,
       data: {
         projects: projects.items,
-        hasMore: projects.hasMore
-      }
+        hasMore: projects.hasMore,
+      },
     };
   } catch (error) {
     console.error("Get All Projects Error:", error);
@@ -70,7 +72,7 @@ export const get_projects = async ({
         error instanceof Error
           ? error.message
           : "Something went wrong while fetching projects.",
-      data : null
+      data: null,
     };
   }
 };

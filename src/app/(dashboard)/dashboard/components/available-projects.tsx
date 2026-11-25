@@ -32,15 +32,19 @@ const statusLabels: Record<projectType["status"], string> = {
   cancelled: "Cancelled",
 };
 
-export async function AvailableProjects({ orgId, userId }: { orgId: string; userId: string }) {
+export async function AvailableProjects({
+  orgId,
+  userId,
+}: {
+  orgId: string;
+  userId: string;
+}) {
   let projects: DashboardProject[] = [];
-
 
   if (orgId && userId) {
     try {
-      const response = await get_projects({ orgId , userId});
+      const response = await get_projects({ orgId, userId });
       const projectData: projectType[] = response.data?.projects || [];
-
 
       console.log(response);
       // console.log("AvailableProjects projectData:", projectData);
