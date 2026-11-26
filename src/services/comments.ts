@@ -4,13 +4,15 @@ import {
   deleteIssueComment,
   getIssueComments,
   updateIssueComment,
-
 } from "@/database/repositories/issueComments/repo";
 import { authorize } from "./authorization";
 import { failure, handleActionError, isUuid, success } from "./utility";
 
-
-const validateIssue = async (orgId: string, projectId: string, issueId: string) => {
+const validateIssue = async (
+  orgId: string,
+  projectId: string,
+  issueId: string,
+) => {
   const issue = await getIssueidById(orgId, projectId, issueId);
   if (!issue) return null;
   return issue;
@@ -30,7 +32,11 @@ export const getIssueCommentsService = async (input: {
     });
     if (!access.success) return failure(access.errormessage);
 
-    const issue = await validateIssue(input.orgId, input.projectId, input.issueId);
+    const issue = await validateIssue(
+      input.orgId,
+      input.projectId,
+      input.issueId,
+    );
     if (!issue) return failure("Issue not found.");
 
     const comments = await getIssueComments(input.issueId);
@@ -60,7 +66,11 @@ export const createIssueCommentService = async (input: {
     });
     if (!access.success) return failure(access.errormessage);
 
-    const issue = await validateIssue(input.orgId, input.projectId, input.issueId);
+    const issue = await validateIssue(
+      input.orgId,
+      input.projectId,
+      input.issueId,
+    );
     if (!issue) return failure("Issue not found.");
 
     const comment = await createIssueComment(
@@ -98,7 +108,11 @@ export const updateCommentService = async (input: {
     });
     if (!access.success) return failure(access.errormessage);
 
-    const issue = await validateIssue(input.orgId, input.projectId, input.issueId);
+    const issue = await validateIssue(
+      input.orgId,
+      input.projectId,
+      input.issueId,
+    );
     if (!issue) return failure("Issue not found.");
 
     const updated = await updateIssueComment(
@@ -106,7 +120,8 @@ export const updateCommentService = async (input: {
       access.data.userId,
       input.content.trim(),
     );
-    if (!updated) return failure("Comment not found or you are not the author.");
+    if (!updated)
+      return failure("Comment not found or you are not the author.");
 
     return success(updated);
   } catch (error) {
@@ -134,7 +149,11 @@ export const deleteCommentService = async (input: {
     });
     if (!access.success) return failure(access.errormessage);
 
-    const issue = await validateIssue(input.orgId, input.projectId, input.issueId);
+    const issue = await validateIssue(
+      input.orgId,
+      input.projectId,
+      input.issueId,
+    );
     if (!issue) return failure("Issue not found.");
 
     const deleted = await deleteIssueComment(input.issueId, input.commentId);

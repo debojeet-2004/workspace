@@ -8,7 +8,6 @@ import {
 } from "@/database/schema";
 import { and, eq, isNull, desc } from "drizzle-orm";
 
-
 export const getIssueComments = async (issueId: string) => {
   const comments = await db
     .select({
@@ -40,18 +39,19 @@ export const createIssueComment = async (
   return comment;
 };
 
-export const deleteIssueComment = async (issueId:string, commentId:string) => {
+export const deleteIssueComment = async (
+  issueId: string,
+  commentId: string,
+) => {
   const [comment] = await db
     .delete(issueComments)
-    .where(and(
-      eq(issueComments.issueId, issueId),
-      eq(issueComments.id, commentId)
-    ))
-    .returning({id: issueComments.id});
+    .where(
+      and(eq(issueComments.issueId, issueId), eq(issueComments.id, commentId)),
+    )
+    .returning({ id: issueComments.id });
 
-  return comment
-}
-
+  return comment;
+};
 
 // Only the comment owner can update (checked by userId in .where())
 export const updateIssueComment = async (

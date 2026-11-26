@@ -1,5 +1,10 @@
 import { db } from "@/database/drizzle";
-import { issueAssignees, issues, projectMembers, projects } from "@/database/schema";
+import {
+  issueAssignees,
+  issues,
+  projectMembers,
+  projects,
+} from "@/database/schema";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 type IssueStatus = "todo" | "in_progress" | "review" | "completed";
@@ -91,7 +96,6 @@ export const getIssueById = async (
   return { ...issue, assignees };
 };
 
-
 /** Single issue with all columns, plus its assignees. */
 export const getIssueidById = async (
   orgId: string,
@@ -99,7 +103,7 @@ export const getIssueidById = async (
   issueId: string,
 ) => {
   const [issue] = await db
-    .select({id: issues.id})
+    .select({ id: issues.id })
     .from(issues)
     .innerJoin(
       projects,
@@ -118,7 +122,6 @@ export const getIssueidById = async (
 
   return issue;
 };
-
 
 // For fetching an issue
 
@@ -229,10 +232,9 @@ export const assignIssue = async (issueId: string, userId: string) => {
   const [assignee] = await db
     .insert(issueAssignees)
     .values({ issueId, userId })
-    .returning({id: issueAssignees.id});
+    .returning({ id: issueAssignees.id });
 
-  return assignee
-
+  return assignee;
 };
 
 /** Remove a user from an issue's assignees. */
@@ -245,22 +247,20 @@ export const unassignIssue = async (issueId: string, userId: string) => {
         eq(issueAssignees.userId, userId),
       ),
     )
-    .returning({id: issueAssignees.id});
+    .returning({ id: issueAssignees.id });
   return assignee;
 };
 
-
-export const isUserInProject = async (
-  projectId: string,
-  memberId: string
-) => {
+export const isUserInProject = async (projectId: string, memberId: string) => {
   const [member] = await db
-    .select({id: projectMembers.id})
+    .select({ id: projectMembers.id })
     .from(projectMembers)
-    .where(and(
-      eq(projectMembers.projectId,projectId),
-      eq(projectMembers.userId,memberId)
-    ))
-    .limit(1)
-  return member
-}
+    .where(
+      and(
+        eq(projectMembers.projectId, projectId),
+        eq(projectMembers.userId, memberId),
+      ),
+    )
+    .limit(1);
+  return member;
+};

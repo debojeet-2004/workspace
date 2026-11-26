@@ -1,29 +1,24 @@
 import { db } from "@/database/drizzle";
-import { projectMembers, projects, users } from "@/database/schema";
-import { and, desc, eq, isNull, ne } from "drizzle-orm";
+import {
+  members,
+  projectMemberRoleEnum,
+  projectMembers,
+  projects,
+  users,
+} from "@/database/schema";
+import { and, desc, eq, isNull } from "drizzle-orm";
 
-/** List project members with user details, paginated. */
-export const getProjectMembers = async (
-  orgId: string,
-  projectId: string,
-  page: number,
-  limit: number,
-) => {
-  const offset = (page - 1) * limit;
-
+/** List project members with user details. */
+export const getProjectMembers = async (orgId: string, projectId: string) => {
   const rows = await db
     .select({
-      // id: projectMembers.id,
-      // orgId: projectMembers.orgId,
-      // projectId: projectMembers.projectId,
+      id: projectMembers.id,
       userId: projectMembers.userId,
       userName: users.name,
       userEmail: users.email,
       userImage: users.image,
       role: projectMembers.role,
       joinedAt: projectMembers.joinedAt,
-      // createdAt: projectMembers.createdAt,
-      // updatedAt: projectMembers.updatedAt,
     })
     .from(projectMembers)
     .innerJoin(users, eq(users.id, projectMembers.userId))
@@ -32,31 +27,64 @@ export const getProjectMembers = async (
       and(eq(projects.id, projectMembers.projectId), eq(projects.orgId, orgId)),
     )
     .where(and(eq(projectMembers.orgId, orgId), eq(projects.id, projectId)))
-    .orderBy(desc(projectMembers.joinedAt))
-    .limit(limit + 1)
-    .offset(offset);
+    .orderBy(desc(projectMembers.joinedAt));
 
-  const hasMore = rows.length > limit;
-
-  return {
-    items: hasMore ? rows.slice(0, limit) : rows,
-    hasMore,
-  };
+  return rows;
 };
 
-export const addProjectMember = async (
-  orgId: string,
-  projectId: string,
-  userId: string,
-  role: "developer" | "viewer",
-) => {
+export const getProjectMember = async (projectId: string, userId: string) => {
+  const [member] = await db
+    .select({
+      id: projectMembers.id,
+      userId: projectMembers.userId,
+      role: projectMembers.role,
+      joinedAt: projectMembers.joinedAt,
+    })
+    .from(projectMembers)
+    .where(
+      and(
+        eq(projectMembers.projectId, projectId),
+        eq(projectMembers.userId, userId),
+      ),
+    )
+    .limit(1);
+
+  return member;
+};
+
+export const isUserInOrg = async (orgId: string, userId: string) => {
+  const [member] = await db
+    .select({ id: members.id })
+    .from(members)
+    .where(and(eq(members.organizationId, orgId), eq(members.userId, userId)))
+    .limit(1);
+
+  return !!member;
+};
+
+export const getProjectCreator = async (projectId: string) => {
+  const [project] = await db
+    .select({ createdBy: projects.createdBy })
+    .from(projects)
+    .where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
+    .limit(1);
+
+  return project?.createdBy;
+};
+
+export const addProjectMember = async (params: {
+  orgId: string;
+  projectId: string;
+  userId: string;
+  role: (typeof projectMemberRoleEnum.enumValues)[number];
+}) => {
   const [member] = await db
     .insert(projectMembers)
     .values({
-      orgId,
-      projectId,
-      userId,
-      role,
+      orgId: params.orgId,
+      projectId: params.projectId,
+      userId: params.userId,
+      role: params.role,
     })
     .returning();
 
@@ -67,11 +95,14 @@ export const updateProjectMemberRole = async (params: {
   orgId: string;
   projectId: string;
   userId: string;
-  role: "developer" | "viewer";
+  role: (typeof projectMemberRoleEnum.enumValues)[number];
 }) => {
   const [member] = await db
     .update(projectMembers)
-    .set({ role: params.role, updatedAt: new Date() })
+    .set({
+      role: params.role,
+      updatedAt: new Date(),
+    })
     .where(
       and(
         eq(projectMembers.projectId, params.projectId),
@@ -98,7 +129,7 @@ export const removeProjectMember = async (params: {
         eq(projectMembers.orgId, params.orgId),
       ),
     )
-    .returning({ id: projectMembers.id });
+    .returning({ memberId: projectMembers.id, userId: projectMembers.userId });
 
   return member;
 };

@@ -9,12 +9,7 @@ import {
   unassignIssue,
   updateIssue,
 } from "@/database/repositories/issues/repo";
-import {
-  failure,
-  handleActionError,
-  success,
-  isUuid,
-} from "./utility";
+import { failure, handleActionError, success, isUuid } from "./utility";
 import {
   issuePriorityEnum,
   issueStatusEnum,
@@ -132,7 +127,6 @@ export const updateIssueService = async (input: {
   }
 };
 
-
 export const deleteIssueService = async (input: {
   projectId: string;
   orgId: string;
@@ -161,12 +155,11 @@ export const deleteIssueService = async (input: {
   }
 };
 
-
 export const assignIssueService = async (input: {
-  orgId: string,
-  projectId: string,
-  issueId: string
-  assigneeId: string
+  orgId: string;
+  projectId: string;
+  issueId: string;
+  assigneeId: string;
 }) => {
   try {
     if (!isUuid(input.issueId)) {
@@ -185,28 +178,20 @@ export const assignIssueService = async (input: {
     const issue = await getIssueById(
       input.orgId,
       input.projectId,
-      input.issueId
+      input.issueId,
     );
     if (!issue) return failure("Issue not found.");
 
     // If assigning someone else, also verify they are a member of this project
     if (targetUserId !== access.data.userId) {
-      const member = await isUserInProject(
-        input.projectId,
-        targetUserId
-      );
-      if (!member)
-        return failure("Assignee is not a member of this project.");
+      const member = await isUserInProject(input.projectId, targetUserId);
+      if (!member) return failure("Assignee is not a member of this project.");
     }
 
-    const assignee = await assignIssue(
-      input.issueId,
-      targetUserId
-    )
-    if (!assignee) return failure("User is already assigned to this issue.")
+    const assignee = await assignIssue(input.issueId, targetUserId);
+    if (!assignee) return failure("User is already assigned to this issue.");
 
-    return success({ id: assignee.id })
-
+    return success({ id: assignee.id });
   } catch (error) {
     return handleActionError(
       "assignIssueService",
@@ -214,8 +199,7 @@ export const assignIssueService = async (input: {
       "Unable to assign issue. Please try again.",
     );
   }
-}
-
+};
 
 export const unAssignIssueService = async (input: {
   orgId: string;
@@ -239,15 +223,18 @@ export const unAssignIssueService = async (input: {
       return failure("Invalid assignee ID.");
     }
 
-    const issue = await getIssueById(input.orgId, input.projectId, input.issueId);
+    const issue = await getIssueById(
+      input.orgId,
+      input.projectId,
+      input.issueId,
+    );
     if (!issue) {
       return failure("Issue not found.");
     }
 
     const removed = await unassignIssue(input.issueId, targetUserId);
 
-    if (!removed) 
-      return failure("User is not assigned to this issue.");
+    if (!removed) return failure("User is not assigned to this issue.");
 
     return success({ id: removed.id });
   } catch (error) {

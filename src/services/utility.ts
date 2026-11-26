@@ -35,5 +35,3 @@ export const toSlug = (text: string) =>
 
 export const isUuid = (v: unknown): v is string =>
   z.uuid().safeParse(v).success;
-
-
