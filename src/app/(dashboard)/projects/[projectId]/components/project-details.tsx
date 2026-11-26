@@ -18,11 +18,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 
 export type ProjectStatus =
-  | "planning"
-  | "active"
-  | "completed"
-  | "on_hold"
-  | "cancelled";
+  "planning" | "active" | "completed" | "on_hold" | "cancelled";
 
 export type ProjectDetailsData = {
   id: string;
@@ -49,11 +45,7 @@ const statusLabels: Record<ProjectStatus, string> = {
   cancelled: "Cancelled",
 };
 
-export function ProjectDetails({
-  project,
-}: {
-  project: ProjectDetailsData;
-}) {
+export function ProjectDetails({ project }: { project: ProjectDetailsData }) {
   const [open, setOpen] = React.useState(false);
   const [currentProject, setCurrentProject] =
     React.useState<ProjectDetailsData>(project);
@@ -145,7 +137,8 @@ export function ProjectDetails({
               <AlertDialogHeader>
                 <AlertDialogTitle>Edit project details</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Update the project information. The slug is generated and cannot be changed.
+                  Update the project information. The slug is generated and
+                  cannot be changed.
                 </AlertDialogDescription>
               </AlertDialogHeader>
 
@@ -158,7 +151,10 @@ export function ProjectDetails({
                     id="edit-project-name"
                     value={form.name}
                     onChange={(event) =>
-                      setForm((current) => ({ ...current, name: event.target.value }))
+                      setForm((current) => ({
+                        ...current,
+                        name: event.target.value,
+                      }))
                     }
                     maxLength={80}
                     aria-invalid={Boolean(nameError)}
@@ -199,7 +195,9 @@ export function ProjectDetails({
                 </Field>
 
                 <Field>
-                  <FieldLabel htmlFor="edit-project-created-by">Created by</FieldLabel>
+                  <FieldLabel htmlFor="edit-project-created-by">
+                    Created by
+                  </FieldLabel>
                   <Input
                     id="edit-project-created-by"
                     value={form.createdBy}
@@ -210,7 +208,8 @@ export function ProjectDetails({
 
                 <Field className="sm:col-span-2">
                   <FieldLabel htmlFor="edit-project-description">
-                    Description <span className="text-muted-foreground">(optional)</span>
+                    Description{" "}
+                    <span className="text-muted-foreground">(optional)</span>
                   </FieldLabel>
                   <textarea
                     id="edit-project-description"
@@ -242,10 +241,7 @@ export function ProjectDetails({
                   <RotateCcw />
                   Reset
                 </Button>
-                <AlertDialogCancel
-                  disabled={isSaving}
-                  className="rounded-xl"
-                >
+                <AlertDialogCancel disabled={isSaving} className="rounded-xl">
                   Cancel
                 </AlertDialogCancel>
                 <Button
@@ -280,11 +276,17 @@ export function ProjectDetails({
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-xs font-medium text-muted-foreground">Created by</dt>
-          <dd className="mt-1.5 truncate text-sm font-medium">{currentProject.createdBy}</dd>
+          <dt className="text-xs font-medium text-muted-foreground">
+            Created by
+          </dt>
+          <dd className="mt-1.5 truncate text-sm font-medium">
+            {currentProject.createdBy}
+          </dd>
         </div>
         <div className="min-w-0 sm:col-span-2">
-          <dt className="text-xs font-medium text-muted-foreground">Description</dt>
+          <dt className="text-xs font-medium text-muted-foreground">
+            Description
+          </dt>
           <dd className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
             {currentProject.description || "No description added."}
           </dd>

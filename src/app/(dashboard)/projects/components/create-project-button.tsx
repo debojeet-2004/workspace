@@ -128,14 +128,13 @@ export function CreateProjectButton() {
                 aria-invalid={Boolean(errors.name)}
                 autoFocus
               />
-              {errors.name && (
-                <FieldError>{errors.name}</FieldError>
-              )}
+              {errors.name && <FieldError>{errors.name}</FieldError>}
             </Field>
 
             <Field data-invalid={Boolean(errors.description)}>
               <FieldLabel htmlFor="project-description">
-                Description <span className="text-muted-foreground">(optional)</span>
+                Description{" "}
+                <span className="text-muted-foreground">(optional)</span>
               </FieldLabel>
               <textarea
                 id="project-description"
@@ -161,7 +160,9 @@ export function CreateProjectButton() {
           </div>
 
           <AlertDialogFooter className="mt-6">
-            <AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isSubmitting}>
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
               type="submit"
               disabled={!name.trim() || isSubmitting}

@@ -14,7 +14,7 @@ export async function getCurrentUser() {
 
     return session?.user || null;
   } catch (error) {
-    console.log("ERROR GETTING CURRENT USER: USER NOT FOUND");
+    console.log("ERROR GETTING CURRENT USER : USER NOT FOUND");
     return null;
   }
 }

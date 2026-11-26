@@ -2,7 +2,6 @@ import { db } from "@/database/drizzle";
 import { projectMembers, projects, users } from "@/database/schema";
 import { and, desc, eq, isNull, ne } from "drizzle-orm";
 
-
 /** List project members with user details, paginated. */
 export const getProjectMembers = async (
   orgId: string,
@@ -45,7 +44,6 @@ export const getProjectMembers = async (
   };
 };
 
-
 export const addProjectMember = async (
   orgId: string,
   projectId: string,
@@ -85,7 +83,6 @@ export const updateProjectMemberRole = async (params: {
 
   return member;
 };
-
 
 export const removeProjectMember = async (params: {
   orgId: string;

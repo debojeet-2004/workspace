@@ -1,4 +1,3 @@
-
 import { FolderKanban } from "lucide-react";
 import { CreateProjectButton } from "./components/create-project-button";
 import { ProjectCard } from "./components/project-card";

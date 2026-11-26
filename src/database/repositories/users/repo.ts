@@ -2,7 +2,6 @@ import { db } from "@/database/drizzle";
 import { users } from "@/database/schema";
 import { eq, ilike, or } from "drizzle-orm";
 
-
 /** Get a user by ID. */
 export const getUserById = async (userId: string) => {
   const [user] = await db
@@ -33,10 +32,7 @@ export type UpdateUserInput = Partial<
 >;
 
 /** Partial update; only provided fields are written. */
-export const updateUser = async (
-    userId: string, 
-    data: UpdateUserInput
-) => {
+export const updateUser = async (userId: string, data: UpdateUserInput) => {
   const [user] = await db
     .update(users)
     .set({
@@ -52,7 +48,6 @@ export const updateUser = async (
 
   return user;
 };
-
 
 /** Search users by name or email (for assignee / member picker). */
 export const searchUsers = async (params: {

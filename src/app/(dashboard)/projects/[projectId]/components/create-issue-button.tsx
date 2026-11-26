@@ -179,7 +179,8 @@ export function CreateIssueButton({
 
             <Field className="sm:col-span-2">
               <FieldLabel htmlFor="issue-content">
-                Content <span className="text-muted-foreground">(optional)</span>
+                Content{" "}
+                <span className="text-muted-foreground">(optional)</span>
               </FieldLabel>
               <textarea
                 id="issue-content"
@@ -261,7 +262,8 @@ export function CreateIssueButton({
 
             <Field>
               <FieldLabel htmlFor="issue-deadline">
-                Deadline <span className="text-muted-foreground">(optional)</span>
+                Deadline{" "}
+                <span className="text-muted-foreground">(optional)</span>
               </FieldLabel>
               <Input
                 id="issue-deadline"

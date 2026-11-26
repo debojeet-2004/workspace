@@ -2,8 +2,6 @@ import { db } from "@/database/drizzle";
 import { documents } from "@/database/schema";
 import { and, eq, isNull } from "drizzle-orm";
 
-
-
 type DocStatus = "pending" | "processing" | "processed" | "failed";
 type DocStep =
   | "pending"
@@ -42,7 +40,6 @@ export const createDocument = async (params: {
 
   return doc;
 };
-
 
 /** List documents for a project, paginated. */
 export const getDocuments = async (params: {
@@ -105,7 +102,6 @@ export const getDocumentById = async (
   return doc;
 };
 
-
 /** Update document status and current step. */
 export const updateDocumentStatus = async (
   documentId: string,
@@ -141,7 +137,6 @@ export const updateDocumentStatus = async (
 
   return doc;
 };
-
 
 /** Soft delete a document when the requesting user is its uploader. */
 export const deleteDocument = async (documentId: string, userId: string) => {

@@ -84,7 +84,9 @@ export function UploadDocumentButton({
       !file.name.toLowerCase().endsWith(".pdf") ||
       (file.type !== "" && file.type.toLowerCase() !== "application/pdf")
     ) {
-      setFileError(file ? "Only PDF files are allowed." : "Choose a PDF file to upload.");
+      setFileError(
+        file ? "Only PDF files are allowed." : "Choose a PDF file to upload.",
+      );
       return;
     }
 
@@ -113,7 +115,9 @@ export function UploadDocumentButton({
       });
 
       if (!uploadResponse.ok) {
-        throw new Error(`Could not upload file to storage (${uploadResponse.status}).`);
+        throw new Error(
+          `Could not upload file to storage (${uploadResponse.status}).`,
+        );
       }
 
       const completion = await completeDocumentUpload({
@@ -126,7 +130,8 @@ export function UploadDocumentButton({
         type: "success",
         title: "Document uploaded",
         description:
-          completion.message || `${name.trim()} has been added to this project.`,
+          completion.message ||
+          `${name.trim()} has been added to this project.`,
       });
       resetForm();
       setOpen(false);

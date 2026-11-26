@@ -32,8 +32,7 @@ const issueCardStyles: Record<IssueStatus, string> = {
   todo: "border-slate-400/25 bg-slate-400/[0.06] hover:bg-slate-400/[0.09]",
   in_progress:
     "border-amber-500/25 bg-amber-500/[0.07] hover:bg-amber-500/[0.1]",
-  review:
-    "border-violet-500/25 bg-violet-500/[0.07] hover:bg-violet-500/[0.1]",
+  review: "border-violet-500/25 bg-violet-500/[0.07] hover:bg-violet-500/[0.1]",
   completed:
     "border-emerald-500/25 bg-emerald-500/[0.07] hover:bg-emerald-500/[0.1]",
 };
@@ -111,9 +110,7 @@ export async function IssueBoard({
                   className="min-h-64 rounded-xl border border-border/70 bg-muted/20 p-2.5"
                 >
                   <div className="mb-2 flex items-center justify-between px-1">
-                    <h3 className="text-xs font-semibold">
-                      {column.label}
-                    </h3>
+                    <h3 className="text-xs font-semibold">{column.label}</h3>
                     <span className="text-xs text-muted-foreground">
                       {columnIssues.length}
                     </span>

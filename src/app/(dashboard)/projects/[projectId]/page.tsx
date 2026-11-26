@@ -1,4 +1,3 @@
-
 import { ProjectDetails } from "./components/project-details";
 import { UploadedDocuments } from "./components/uploaded-documents";
 import { IssueBoard } from "./components/issue-board";

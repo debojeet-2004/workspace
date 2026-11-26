@@ -88,7 +88,9 @@ export async function completeDocumentUpload({
 
   const result: CompleteUploadResponse = await response.json();
   if (!result.success) {
-    throw new Error(result.message || "The document upload could not be confirmed.");
+    throw new Error(
+      result.message || "The document upload could not be confirmed.",
+    );
   }
 
   return result;

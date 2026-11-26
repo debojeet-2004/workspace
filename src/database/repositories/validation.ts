@@ -34,10 +34,7 @@ export const validateProject = async (orgId: string, projectId: string) => {
   return { success: true as const, id: project.id };
 };
 
-export const validateUserInOrg = async (
-  orgId: string,
-  userId: string,
-) => {
+export const validateUserInOrg = async (orgId: string, userId: string) => {
   const [member] = await db
     .select({ id: members.userId })
     .from(members)
