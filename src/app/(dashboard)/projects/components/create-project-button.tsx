@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { createProject } from "@/app/(dashboard)/projects/action";
 
 const projectSchema = z.object({
   name: z
@@ -31,7 +32,7 @@ const projectSchema = z.object({
     .max(500, "Description must be 500 characters or fewer."),
 });
 
-export function CreateProjectButton() {
+export function CreateProjectButton({ orgId }: { orgId: string }) {
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
   const [description, setDescription] = React.useState("");
@@ -71,9 +72,15 @@ export function CreateProjectButton() {
     setIsSubmitting(true);
 
     try {
-      // TODO: Replace this placeholder with the create-project server action.
-      // await createProject(result.data);
-      await new Promise((resolve) => setTimeout(resolve, 450));
+      const res = await createProject(orgId, result.data);
+      if (!res.success) {
+        toast.add({
+          type: "error",
+          title: `${res.errormessage || "Could not create project"}`,
+          description: res.errormessage || "Please try again.",
+        });
+        return;
+      }
 
       toast.add({
         type: "success",

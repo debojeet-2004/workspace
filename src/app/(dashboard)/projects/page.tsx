@@ -14,8 +14,12 @@ export default async function Page() {
 
   if (orgId) {
     try {
-      const response = await get_projects({ orgId, userId });
-      projects = response.data?.projects || [];
+      const response = await get_projects({ orgId });
+      if (!response.success) {
+        console.error(response.errormessage);
+        return;
+      }
+      projects = response.data;
       console.log("Projects page response:", response);
     } catch (error) {
       console.error("Projects page error:", error);
@@ -30,7 +34,7 @@ export default async function Page() {
             All projects
           </h1>
         </div>
-        <CreateProjectButton />
+        <CreateProjectButton orgId={orgId} />
       </header>
 
       {projects.length === 0 ? (

@@ -1,26 +1,28 @@
 "use server";
+import {
+  assignIssueService,
+  createIssueService,
+  deleteIssueService,
+  getAllIssuesService,
+  getIssueByIdService,
+  IssueServiceInput,
+  unAssignIssueService,
+  updateIssueService,
+  UpdateIssueInput,
+} from "@/services/issues";
+import type { IssueListOptions } from "@/database/repositories/issues/repo";
+import {
+  createIssueCommentService,
+  getIssueCommentsService,
+} from "@/services/comments";
+import { getProjectMembersService } from "@/services/projectmembers";
+import {
+  getProjectbyIdService,
+  updateProjectschema,
+  updateProjectService,
+} from "@/services/projects";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-
-export type projectType = {
-  id: string;
-  orgId: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  status: "planning" | "active" | "completed" | "on_hold" | "cancelled";
-  createdBy: string;
-  role: "project_manager" | "developer" | "viewer";
-  isCreator: boolean;
-
-  updatedAt: Date;
-  createdAt: Date;
-};
-
-export type projectResponse = {
-  success: boolean;
-  message?: string;
-  data: projectType;
-};
 
 export const getProjectById = async ({
   orgId,
@@ -28,35 +30,29 @@ export const getProjectById = async ({
 }: {
   orgId: string;
   projectId: string;
-}): Promise<projectResponse> => {
-  try {
-    const cookieStore = await cookies();
+}) => {
+  const project = await getProjectbyIdService({
+    orgId,
+    projectId,
+  });
+  return project;
+};
 
-    const response = await fetch(
-      `${process.env.BACKEND_URL}/api/orgs/${orgId}/projects/${projectId}`,
-      {
-        method: "GET",
-        headers: {
-          Cookie: cookieStore.toString(),
-        },
-        cache: "no-store",
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch project: ${response.status}`);
-    }
-    const res: projectResponse = await response.json();
-
-    if (!res.success || !res.data) {
-      throw new Error(res.message || "The project could not be found.");
-    }
-
-    return res;
-  } catch (error) {
-    console.error("getProjectBy Id error:", error);
-    throw error;
-  }
+export const updateProject = async ({
+  orgId,
+  projectId,
+  data,
+}: {
+  orgId: string;
+  projectId: string;
+  data: updateProjectschema;
+}) => {
+  const project = await updateProjectService({
+    orgId,
+    projectId,
+    project: data,
+  });
+  return project;
 };
 
 export type issuesType = {
@@ -66,114 +62,198 @@ export type issuesType = {
   status: "cancled" | "todo" | "in_progress" | "review" | "completed";
   type: "bug" | "feature" | "improvement";
   priority: "low" | "medium" | "high" | "urgent";
-  deadline?: string | null;
-};
-
-export type issuesResponse = {
-  success: boolean;
-  message?: string;
-  data: issuesType[];
-  meta?: {
-    page: number;
-    limit: number;
-    hasMore: boolean;
-  };
+  deadline: string | null;
+  createdBy: string | null;
+  userAvator: string | null;
 };
 
 export const getAllIssues = async ({
   orgId,
   projectId,
+  ...options
 }: {
   orgId: string;
   projectId: string;
-}): Promise<issuesResponse> => {
-  try {
-    const cookieStore = await cookies();
+} & IssueListOptions) => {
+  return await getAllIssuesService({
+    orgId,
+    projectId,
+    ...options,
+  });
+};
 
-    const response = await fetch(
-      `${process.env.BACKEND_URL}/api/orgs/${orgId}/projects/${projectId}/issues`,
-      {
-        method: "GET",
-        headers: {
-          Cookie: cookieStore.toString(),
-        },
-        cache: "no-store",
-      },
-    );
+export const getIssueById = async ({
+  orgId,
+  projectId,
+  issueId,
+}: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+}) => {
+  return await getIssueByIdService({ orgId, projectId, issueId });
+};
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch issues: ${response.status}`);
-    }
-    const res: issuesResponse = await response.json();
+export const updateIssue = async ({
+  orgId,
+  projectId,
+  issueId,
+  issue,
+}: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+  issue: UpdateIssueInput;
+}) => {
+  const updatedIssue = await updateIssueService({
+    orgId,
+    projectId,
+    issueId,
+    issue,
+  });
 
-    if (!res.success) {
-      throw new Error(res.message || "Could not fetch project issues.");
-    }
-
-    if (!Array.isArray(res.data)) {
-      throw new Error("The issues API returned an invalid data list.");
-    }
-
-    return res;
-  } catch (error) {
-    console.error("getAllIssues error:", error);
-    throw error;
+  if (updatedIssue.success) {
+    revalidatePath(`/projects/${projectId}/issues`);
   }
+
+  return updatedIssue;
 };
 
-export type CreateIssueInput = {
-  title: string;
-  content?: string;
-  type?: issuesType["type"];
-  status?: issuesType["status"];
-  priority?: issuesType["priority"];
-  deadline?: string;
-  reviewers?: string[];
+export const getAssignableProjectMembers = async ({
+  orgId,
+  projectId,
+}: {
+  orgId: string;
+  projectId: string;
+}) => {
+  const response = await getProjectMembersService({ orgId, projectId });
+  if (!response.success) return response;
+
+  return {
+    ...response,
+    data: response.data.filter(
+      (
+        member,
+      ): member is typeof member & {
+        role: "developer" | "project_manager";
+      } => member.role === "developer" || member.role === "project_manager",
+    ),
+  };
 };
 
-type CreateIssueResponse = {
-  success: boolean;
-  message?: string;
+export const assignIssueToMember = async ({
+  orgId,
+  projectId,
+  issueId,
+  assigneeId,
+}: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+  assigneeId: string;
+}) => {
+  const response = await assignIssueService({
+    orgId,
+    projectId,
+    issueId,
+    assigneeId,
+  });
+
+  if (response.success) {
+    revalidatePath(`/projects/${projectId}/issues`);
+  }
+  return response;
 };
+
+export const unassignIssueFromMember = async ({
+  orgId,
+  projectId,
+  issueId,
+  assigneeId,
+}: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+  assigneeId: string;
+}) => {
+  const response = await unAssignIssueService({
+    orgId,
+    projectId,
+    issueId,
+    assigneeId,
+  });
+
+  if (response.success) {
+    revalidatePath(`/projects/${projectId}/issues`);
+  }
+  return response;
+};
+
+export const deleteIssue = async ({
+  orgId,
+  projectId,
+  issueId,
+}: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+}) => {
+  const response = await deleteIssueService({ orgId, projectId, issueId });
+
+  if (response.success) {
+    revalidatePath(`/projects/${projectId}/issues`);
+  }
+  return response;
+};
+
+export const getIssueComments = async ({
+  orgId,
+  projectId,
+  issueId,
+}: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+}) => getIssueCommentsService({ orgId, projectId, issueId });
+
+export const addIssueComment = async ({
+  orgId,
+  projectId,
+  issueId,
+  content,
+}: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+  content: string;
+}) =>
+  createIssueCommentService({
+    orgId,
+    projectId,
+    issueId,
+    content,
+  });
 
 export const createIssue = async ({
   orgId,
   projectId,
   issue,
+  revalidate,
 }: {
   orgId: string;
   projectId: string;
-  issue: CreateIssueInput;
-}): Promise<{ success: true; message?: string }> => {
-  try {
-    const cookieStore = await cookies();
-    const response = await fetch(
-      `${process.env.BACKEND_URL}/api/orgs/${orgId}/projects/${projectId}/issues`,
-      {
-        method: "POST",
-        headers: {
-          Cookie: cookieStore.toString(),
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(issue),
-        cache: "no-store",
-      },
-    );
+  issue: IssueServiceInput;
+  revalidate: string;
+}) => {
+  const newIssue = await createIssueService({
+    orgId,
+    projectId,
+    issue,
+  });
 
-    if (!response.ok) {
-      throw new Error(`Failed to create issue: ${response.status}`);
-    }
-
-    const result: CreateIssueResponse = await response.json();
-    if (!result.success) {
-      throw new Error(result.message || "The issue could not be created.");
-    }
-
-    return { success: true, message: result.message };
-  } catch (error) {
-    console.error("createIssue error:", error);
-    throw error;
-  }
+  if (revalidate == "project") revalidatePath(`/projects/${projectId}`);
+  if (revalidate == "issues") revalidatePath(`/projects/${projectId}/issues`);
+  return newIssue;
 };
 
 export type UploadedDocument = {

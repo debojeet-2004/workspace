@@ -57,7 +57,11 @@ export const getProjectbyIdService = async (input: {
     if (!access.success) {
       return failure(access.errormessage);
     }
-    const project = await getProjectById(input.projectId, input.orgId);
+    const project = await getProjectById(
+      input.projectId,
+      input.orgId,
+      access.data.userId,
+    );
     if (!project) {
       return failure("Project not found.");
     }
@@ -122,7 +126,7 @@ export const createProjectService = async (input: {
 };
 
 const updateProjectSchema = ProjectSchema.partial();
-type updateProjectschema = z.infer<typeof updateProjectSchema>;
+export type updateProjectschema = z.infer<typeof updateProjectSchema>;
 
 export const updateProjectService = async (input: {
   orgId: string;

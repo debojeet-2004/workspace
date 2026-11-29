@@ -8,6 +8,7 @@ import {
   isUserInProject,
   unassignIssue,
   updateIssue,
+  type IssueListOptions,
 } from "@/database/repositories/issues/repo";
 import { failure, handleActionError, success, isUuid } from "./utility";
 import {
@@ -17,11 +18,26 @@ import {
 } from "@/database/schema";
 import { authorize } from "./authorization";
 
-export async function getAllIssuesService(input: {
-  orgId: string;
-  projectId: string;
-}) {
+export async function getAllIssuesService(
+  input: {
+    orgId: string;
+    projectId: string;
+  } & IssueListOptions,
+) {
   try {
+    if (
+      input.offset !== undefined &&
+      (!Number.isInteger(input.offset) || input.offset < 0)
+    ) {
+      return failure("Invalid issue list offset.");
+    }
+    if (
+      input.limit !== undefined &&
+      (!Number.isInteger(input.limit) || input.limit < 1)
+    ) {
+      return failure("Invalid issue list page size.");
+    }
+
     const access = await authorize("issue.read", {
       orgId: input.orgId,
       projectId: input.projectId,
@@ -29,8 +45,22 @@ export async function getAllIssuesService(input: {
     if (!access.success) {
       return failure(access.errormessage);
     }
-    const { rows } = await getIssues(input.orgId, input.projectId);
-    return success(rows);
+    const { rows, total, statusCounts } = await getIssues(
+      input.orgId,
+      input.projectId,
+      {
+        ...input,
+        limit:
+          input.limit === undefined ? undefined : Math.min(input.limit, 100),
+      },
+    );
+    const serializableRows = rows.map((row) => ({
+      ...row,
+      deadline: row.deadline?.toISOString() ?? null,
+    }));
+    const role = "role" in access.data ? access.data.role : null;
+    const canDelete = role === "developer" || role === "project_manager";
+    return success(serializableRows, { total, statusCounts, canDelete });
   } catch (error) {
     return handleActionError(
       "getAllIssuesService",
@@ -181,11 +211,16 @@ export const assignIssueService = async (input: {
       input.issueId,
     );
     if (!issue) return failure("Issue not found.");
+    if (issue.createdById !== access.data.userId) {
+      return failure("Only the issue creator can assign this issue.");
+    }
 
-    // If assigning someone else, also verify they are a member of this project
-    if (targetUserId !== access.data.userId) {
-      const member = await isUserInProject(input.projectId, targetUserId);
-      if (!member) return failure("Assignee is not a member of this project.");
+    const member = await isUserInProject(input.projectId, targetUserId);
+    if (!member) return failure("Assignee is not a member of this project.");
+    if (member.role !== "developer" && member.role !== "project_manager") {
+      return failure(
+        "Issues can only be assigned to developers or project managers.",
+      );
     }
 
     const assignee = await assignIssue(input.issueId, targetUserId);
@@ -231,6 +266,9 @@ export const unAssignIssueService = async (input: {
     if (!issue) {
       return failure("Issue not found.");
     }
+    if (issue.createdById !== access.data.userId) {
+      return failure("Only the issue creator can unassign members.");
+    }
 
     const removed = await unassignIssue(input.issueId, targetUserId);
 
@@ -242,6 +280,44 @@ export const unAssignIssueService = async (input: {
       "unAssignIssueService",
       error,
       "Unable to unassign issue. Please try again.",
+    );
+  }
+};
+
+export const getIssueByIdService = async (input: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+}) => {
+  try {
+    const access = await authorize("issue.read", {
+      orgId: input.orgId,
+      projectId: input.projectId,
+    });
+    if (!access.success) {
+      return failure(access.errormessage);
+    }
+    const issue = await getIssueById(
+      input.orgId,
+      input.projectId,
+      input.issueId,
+    );
+    if (!issue) return failure("Issue Not Found");
+    const { createdById, ...issueDetails } = issue;
+    const projectRole = "role" in access.data ? access.data.role : null;
+    return success({
+      ...issueDetails,
+      canAssign:
+        createdById === access.data.userId &&
+        (projectRole === "developer" || projectRole === "project_manager"),
+      canComment:
+        projectRole === "developer" || projectRole === "project_manager",
+    });
+  } catch (error) {
+    return handleActionError(
+      "getIssueById",
+      error,
+      "Unable to get the  issue. Please try again.",
     );
   }
 };

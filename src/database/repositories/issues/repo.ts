@@ -1,50 +1,123 @@
 import { db } from "@/database/drizzle";
 import {
+  issuePriorityEnum,
+  issueStatusEnum,
+  issueTypeEnum,
   issueAssignees,
   issues,
   projectMembers,
   projects,
+  users,
 } from "@/database/schema";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  or,
+  sql,
+} from "drizzle-orm";
 
-type IssueStatus = "todo" | "in_progress" | "review" | "completed";
-type IssuePriority = "low" | "medium" | "high" | "urgent";
+export type IssueStatus = (typeof issueStatusEnum.enumValues)[number];
+export type IssuePriority = (typeof issuePriorityEnum.enumValues)[number];
+export type IssueType = (typeof issueTypeEnum.enumValues)[number];
+
+export type IssueListOptions = {
+  offset?: number;
+  limit?: number;
+  status?: IssueStatus;
+  type?: IssueType;
+  priority?: IssuePriority;
+  search?: string;
+  newestFirst?: boolean;
+};
 
 export const getIssues = async (
   orgId: string,
   projectId: string,
-  offset?: number,
-  limit?: number,
-  status?: IssueStatus,
-  priority?: IssuePriority,
+  options: IssueListOptions = {},
 ) => {
-  const rows = await db
+  const search = options.search?.trim();
+  const baseConditions = [
+    eq(projects.orgId, orgId),
+    eq(issues.projectId, projectId),
+    isNull(projects.deletedAt),
+    options.type ? eq(issues.type, options.type) : undefined,
+    options.priority ? eq(issues.priority, options.priority) : undefined,
+    search
+      ? or(
+          ilike(issues.title, `%${search}%`),
+          ilike(users.name, `%${search}%`),
+          ilike(sql<string>`${issues.id}::text`, `%${search}%`),
+        )
+      : undefined,
+  ];
+  const where = and(
+    ...baseConditions,
+    options.status ? eq(issues.status, options.status) : undefined,
+  );
+  const countWhere = and(...baseConditions);
+  const offset = Math.max(0, options.offset ?? 0);
+  const limit =
+    options.limit === undefined ? undefined : Math.max(1, options.limit);
+
+  const rowsQuery = db
     .select({
       id: issues.id,
       title: issues.title,
       type: issues.type,
-      priority: issues.priority,
       status: issues.status,
-      createdAt: issues.createdAt,
+      priority: issues.priority,
+      deadline: issues.deadline,
+      createdBy: users.name,
+      userAvator: users.image,
     })
     .from(issues)
     .innerJoin(
       projects,
       and(eq(projects.id, issues.projectId), isNull(projects.deletedAt)),
     )
-    .where(
-      and(
-        eq(projects.orgId, orgId),
-        eq(issues.projectId, projectId),
-        status ? eq(issues.status, status) : undefined,
-        priority ? eq(issues.priority, priority) : undefined,
-      ),
-    )
-    .orderBy(desc(issues.createdAt), desc(issues.id));
-  // .limit(limit ? limit : 20)
-  // .offset(offset ? offset : 0);
+    .leftJoin(users, eq(issues.createdBy, users.id))
+    .where(where)
+    .orderBy(
+      options.newestFirst === false
+        ? asc(issues.createdAt)
+        : desc(issues.createdAt),
+      options.newestFirst === false ? asc(issues.id) : desc(issues.id),
+    );
+  const rows =
+    limit === undefined
+      ? offset > 0
+        ? await rowsQuery.offset(offset)
+        : await rowsQuery
+      : await rowsQuery.limit(limit).offset(offset);
 
-  return { rows };
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(issues)
+    .innerJoin(
+      projects,
+      and(eq(projects.id, issues.projectId), isNull(projects.deletedAt)),
+    )
+    .leftJoin(users, eq(issues.createdBy, users.id))
+    .where(where);
+
+  const statusCounts = await db
+    .select({ status: issues.status, total: count() })
+    .from(issues)
+    .innerJoin(
+      projects,
+      and(eq(projects.id, issues.projectId), isNull(projects.deletedAt)),
+    )
+    .leftJoin(users, eq(issues.createdBy, users.id))
+    .where(countWhere)
+    .groupBy(issues.status);
+
+  return { rows, total, statusCounts };
 };
 
 /** Single issue with all columns, plus its assignees. */
@@ -64,7 +137,9 @@ export const getIssueById = async (
       deadline: issues.deadline,
       content: issues.content,
       reviewers: issues.reviewers,
-      createdBy: issues.createdBy,
+      createdById: issues.createdBy,
+      createdBy: users.name,
+      userAvator: users.image,
       updatedAt: issues.updatedAt,
       createdAt: issues.createdAt,
     })
@@ -73,6 +148,7 @@ export const getIssueById = async (
       projects,
       and(eq(projects.id, issues.projectId), isNull(projects.deletedAt)),
     )
+    .leftJoin(users, eq(users.id, issues.createdBy))
     .where(
       and(
         eq(projects.orgId, orgId),
@@ -88,9 +164,11 @@ export const getIssueById = async (
   const assignees = await db
     .select({
       userId: issueAssignees.userId,
-      assignedAt: issueAssignees.assignedAt,
+      userName: users.name,
+      userAvator: users.image,
     })
     .from(issueAssignees)
+    .innerJoin(users, and(eq(users.id, issueAssignees.userId)))
     .where(eq(issueAssignees.issueId, issueId));
 
   return { ...issue, assignees };
@@ -253,7 +331,7 @@ export const unassignIssue = async (issueId: string, userId: string) => {
 
 export const isUserInProject = async (projectId: string, memberId: string) => {
   const [member] = await db
-    .select({ id: projectMembers.id })
+    .select({ id: projectMembers.id, role: projectMembers.role })
     .from(projectMembers)
     .where(
       and(

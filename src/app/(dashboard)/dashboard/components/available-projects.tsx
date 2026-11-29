@@ -3,13 +3,12 @@ import { ArrowUpRight, FolderKanban, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { get_projects, type projectType } from "../action";
 
-export type DashboardProject = {
+type DashboardProject = {
   id: string;
   name: string;
   description?: string;
   status: projectType["status"];
   role: projectType["role"];
-  href?: string;
 };
 
 const statusStyles: Record<projectType["status"], string> = {
@@ -32,36 +31,33 @@ const statusLabels: Record<projectType["status"], string> = {
   cancelled: "Cancelled",
 };
 
-export async function AvailableProjects({
-  orgId,
-  userId,
-}: {
-  orgId: string;
-  userId: string;
-}) {
+export async function AvailableProjects({ orgId }: { orgId: string }) {
   let projects: DashboardProject[] = [];
+  let hasProjects = false;
 
-  if (orgId && userId) {
-    try {
-      const response = await get_projects({ orgId, userId });
-      const projectData: projectType[] = response.data?.projects || [];
+  try {
+    if (orgId) {
+      const response = await get_projects({ orgId });
+      if (!response.success) {
+        console.error(response.errormessage);
+        return;
+      }
 
-      console.log(response);
-      // console.log("AvailableProjects projectData:", projectData);
+      const projectData: projectType[] = response.data;
 
-      projects = projectData.map((project) => ({
+      hasProjects = projectData.length > 0;
+
+      projects = projectData.slice(0, 3).map((project) => ({
         id: project.id,
         name: project.name,
         description: project.description || undefined,
         status: project.status,
         role: project.role,
-        href: `/projects/${project.id}`,
       }));
-    } catch (error) {
-      console.error("AvailableProjects error:", error);
     }
+  } catch (error) {
+    console.error("AvailableProjects error:", error);
   }
-  const visibleProjects = projects.slice(0, 3);
 
   return (
     <section className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5">
@@ -75,7 +71,7 @@ export async function AvailableProjects({
           </p>
         </div>
 
-        {projects.length > 0 && (
+        {hasProjects && (
           <Button
             render={<Link href="/projects" />}
             variant="ghost"
@@ -88,7 +84,7 @@ export async function AvailableProjects({
         )}
       </div>
 
-      {visibleProjects.length === 0 ? (
+      {projects.length === 0 ? (
         <div className="flex min-h-52 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 px-6 text-center">
           <span className="mb-3 flex size-12 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm">
             <Inbox className="size-5" />
@@ -100,20 +96,22 @@ export async function AvailableProjects({
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleProjects.map((project) => (
+          {projects.map((project) => (
             <Link
               key={project.id}
-              href={project.href || "/projects"}
+              href={`/projects/${project.id}`}
               className="group relative flex min-h-52 w-full max-w-[440px] flex-col overflow-hidden rounded-2xl border border-border/80 bg-background p-4 shadow-sm transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
             >
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-primary/[0.05] blur-3xl transition-colors group-hover:bg-primary/[0.1]"
               />
+
               <div className="relative flex items-start justify-between gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/[0.06] text-primary transition-colors group-hover:border-primary/25 group-hover:bg-primary/10">
                   <FolderKanban className="size-4.5" />
                 </span>
+
                 <span
                   className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${statusStyles[project.status]}`}
                 >
@@ -137,6 +135,7 @@ export async function AvailableProjects({
                     {project.role.replaceAll("_", " ")}
                   </p>
                 </div>
+
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-[color,background-color,transform] group-hover:translate-x-0.5 group-hover:bg-primary/[0.08] group-hover:text-primary">
                   <ArrowUpRight className="size-4" />
                 </span>

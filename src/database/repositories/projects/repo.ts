@@ -53,7 +53,11 @@ export const getProjects = async (
   };
 };
 
-export const getProjectById = async (projectId: string, orgId: string) => {
+export const getProjectById = async (
+  projectId: string,
+  orgId: string,
+  userId: string,
+) => {
   const [project] = await db
     .select({
       id: projects.id,
@@ -66,9 +70,18 @@ export const getProjectById = async (projectId: string, orgId: string) => {
       updatedAt: projects.updatedAt,
       createdAt: projects.createdAt,
       deletedAt: projects.deletedAt,
+      role: projectMembers.role,
     })
     .from(projects)
     .innerJoin(users, eq(projects.createdBy, users.id))
+    .innerJoin(
+      projectMembers,
+      and(
+        eq(projectMembers.projectId, projects.id),
+        eq(projectMembers.orgId, projects.orgId),
+        eq(projectMembers.userId, userId),
+      ),
+    )
     .where(
       and(
         eq(projects.id, projectId),
@@ -133,7 +146,7 @@ export const updateProject = async (
   orgId: string,
   data: UpdateProjectInput,
 ) => {
-  const [project] = await db
+  const [updatedProject] = await db
     .update(projects)
     .set({
       ...(data.name !== undefined && { name: data.name }),
@@ -151,7 +164,24 @@ export const updateProject = async (
         isNull(projects.deletedAt),
       ),
     )
-    .returning();
+    .returning({
+      id: projects.id,
+    });
+
+  if (!updatedProject) return undefined;
+
+  const [project] = await db
+    .select({
+      name: projects.name,
+      slug: projects.slug,
+      status: projects.status,
+      description: projects.description,
+      createdBy: users.name,
+    })
+    .from(projects)
+    .innerJoin(users, eq(projects.createdBy, users.id))
+    .where(eq(projects.id, updatedProject.id))
+    .limit(1);
 
   return project;
 };

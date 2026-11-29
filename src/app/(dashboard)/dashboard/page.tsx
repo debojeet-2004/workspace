@@ -9,16 +9,13 @@ export default async function DashboardPage() {
   const data = await getSession();
   const user = await getCurrentUser();
 
-  // console.log("DashboardPage session:", data);
-
   const userName = user?.name || "there";
-  const userId = user?.id;
   const orgId = data?.session?.activeOrganizationId;
 
   return (
     <div className="flex w-full flex-col gap-5">
       <WelcomeSection name={userName} />
-      <AvailableProjects orgId={orgId!} userId={userId!} />
+      <AvailableProjects orgId={orgId!} />
     </div>
   );
 }

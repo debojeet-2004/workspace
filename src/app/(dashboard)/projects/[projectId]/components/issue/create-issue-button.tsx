@@ -16,23 +16,27 @@ import {
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { createIssue } from "../actions/action";
 import { useRouter } from "next/navigation";
+import {
+  issueTypeEnum,
+  issueStatusEnum,
+  issuePriorityEnum,
+} from "@/database/schema";
+import { createIssue } from "../../actions/action";
 
-export const issueTypeEnum = ["bug", "feature", "improvement"] as const;
-export const issueStatusEnum = [
-  "cancled",
-  "todo",
-  "in_progress",
-  "review",
-  "completed",
-] as const;
-export const issuePriorityEnum = ["low", "medium", "high", "urgent"] as const;
+export type IssueType = (typeof issueTypeEnum.enumValues)[number];
 
-export type IssueType = (typeof issueTypeEnum)[number];
-export type IssueStatus = (typeof issueStatusEnum)[number];
-export type IssuePriority = (typeof issuePriorityEnum)[number];
+export type IssueStatus = (typeof issueStatusEnum.enumValues)[number];
+
+export type IssuePriority = (typeof issuePriorityEnum.enumValues)[number];
 
 const issueSchema = z.object({
   title: z
@@ -41,9 +45,9 @@ const issueSchema = z.object({
     .min(3, "Issue title must be at least 3 characters.")
     .max(200, "Issue title must be 200 characters or fewer."),
   content: z.string().max(20000, "Content must be 20,000 characters or fewer."),
-  status: z.enum(issueStatusEnum),
-  type: z.enum(issueTypeEnum),
-  priority: z.enum(issuePriorityEnum),
+  status: z.enum(issueStatusEnum.enumValues),
+  type: z.enum(issueTypeEnum.enumValues),
+  priority: z.enum(issuePriorityEnum.enumValues),
   deadline: z.string(),
 });
 
@@ -52,11 +56,15 @@ export function CreateIssueButton({
   label = "Create issue",
   orgId,
   projectId,
+  revalidate,
+  onCreated,
 }: {
   className?: string;
   label?: string;
   orgId: string;
   projectId: string;
+  revalidate: string;
+  onCreated?: () => Promise<void>;
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -109,19 +117,31 @@ export function CreateIssueButton({
         projectId,
         issue: {
           ...result.data,
-          deadline: result.data.deadline || undefined,
+          deadline: result.data.deadline
+            ? new Date(result.data.deadline)
+            : null,
         },
+        revalidate,
       });
+
+      if (!response.success) {
+        toast.add({
+          type: "error",
+          title: "Could not create issue",
+          description: response.errormessage || "Please try again.",
+        });
+        return;
+      }
 
       toast.add({
         type: "success",
         title: "Issue created",
-        description:
-          response.message || `${result.data.title} was added to the board.`,
+        description: `${result.data.title} was added to the board.`,
       });
       resetForm();
       setOpen(false);
       router.refresh();
+      await onCreated?.();
     } catch (error) {
       toast.add({
         type: "error",
@@ -183,7 +203,7 @@ export function CreateIssueButton({
                 <span className="text-muted-foreground">(optional)</span>
               </FieldLabel>
               <textarea
-                id="issue-content"
+                id="create-issue-description"
                 value={form.content}
                 onChange={(event) =>
                   setForm((current) => ({
@@ -191,73 +211,102 @@ export function CreateIssueButton({
                     content: event.target.value,
                   }))
                 }
-                placeholder="Add context or acceptance criteria"
+                placeholder="Add context for your team..."
+                maxLength={1000}
                 rows={4}
                 className="w-full resize-none rounded-xl border border-transparent bg-input/50 px-3 py-2.5 text-sm outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-ring focus:ring-3 focus:ring-ring/30"
               />
+
+              <span className="self-end text-xs text-muted-foreground">
+                {form.content.length}/1000
+              </span>
             </Field>
 
             <Field>
               <FieldLabel htmlFor="issue-status">Status</FieldLabel>
-              <select
-                id="issue-status"
+              <Select
                 value={form.status}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    status: event.target.value as IssueStatus,
-                  }))
-                }
-                className="h-9 w-full rounded-xl border border-transparent bg-input/50 px-3 text-sm outline-none focus:border-ring focus:ring-3 focus:ring-ring/30"
+                onValueChange={(value) => {
+                  const status = issueStatusEnum.enumValues.find(
+                    (item) => item === value,
+                  );
+                  if (status) {
+                    setForm((current) => ({ ...current, status }));
+                  }
+                }}
               >
-                {issueStatusEnum.map((status) => (
-                  <option key={status} value={status}>
-                    {status.replaceAll("_", " ")}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id="issue-status"
+                  className="w-full rounded-xl bg-input/50"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {issueStatusEnum.enumValues.map((status) => (
+                    <SelectItem key={status} value={status}>
+                      {status.replaceAll("_", " ")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
 
             <Field>
               <FieldLabel htmlFor="issue-type">Type</FieldLabel>
-              <select
-                id="issue-type"
+              <Select
                 value={form.type}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    type: event.target.value as IssueType,
-                  }))
-                }
-                className="h-9 w-full rounded-xl border border-transparent bg-input/50 px-3 text-sm outline-none focus:border-ring focus:ring-3 focus:ring-ring/30"
+                onValueChange={(value) => {
+                  const type = issueTypeEnum.enumValues.find(
+                    (item) => item === value,
+                  );
+                  if (type) {
+                    setForm((current) => ({ ...current, type }));
+                  }
+                }}
               >
-                {issueTypeEnum.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id="issue-type"
+                  className="w-full rounded-xl bg-input/50"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {issueTypeEnum.enumValues.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
 
             <Field>
               <FieldLabel htmlFor="issue-priority">Priority</FieldLabel>
-              <select
-                id="issue-priority"
+              <Select
                 value={form.priority}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    priority: event.target.value as IssuePriority,
-                  }))
-                }
-                className="h-9 w-full rounded-xl border border-transparent bg-input/50 px-3 text-sm outline-none focus:border-ring focus:ring-3 focus:ring-ring/30"
+                onValueChange={(value) => {
+                  const priority = issuePriorityEnum.enumValues.find(
+                    (item) => item === value,
+                  );
+                  if (priority) {
+                    setForm((current) => ({ ...current, priority }));
+                  }
+                }}
               >
-                {issuePriorityEnum.map((priority) => (
-                  <option key={priority} value={priority}>
-                    {priority}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  id="issue-priority"
+                  className="w-full rounded-xl bg-input/50"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {issuePriorityEnum.enumValues.map((priority) => (
+                    <SelectItem key={priority} value={priority}>
+                      {priority}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
 
             <Field>

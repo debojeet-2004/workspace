@@ -17,6 +17,7 @@ export const getProjectMembers = async (orgId: string, projectId: string) => {
       userName: users.name,
       userEmail: users.email,
       userImage: users.image,
+      userGender: users.gender,
       role: projectMembers.role,
       joinedAt: projectMembers.joinedAt,
     })

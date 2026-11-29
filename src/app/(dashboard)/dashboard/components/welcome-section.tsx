@@ -1,13 +1,34 @@
 import { Sparkles } from "lucide-react";
 
+const quotes = [
+  "Turn your ideas into focused, well-managed work.",
+  "Great things happen when good teams work together.",
+  "Stay focused, keep building, and make progress every day.",
+  "Small steps today lead to remarkable results tomorrow.",
+  "Plan smarter, collaborate better, and build faster.",
+  "Every great product starts with a well-organized plan.",
+  "Make progress visible and turn goals into achievements.",
+  "Good teamwork turns ambitious ideas into reality.",
+  "Focus on what matters. Let the rest fall into place.",
+  "Build with purpose, collaborate with passion.",
+  "Your next big achievement starts with today's progress.",
+  "Organize your work, empower your team, and achieve more.",
+  "Consistency beats perfection. Keep moving forward.",
+  "Great projects are built one task at a time.",
+  "Dream big, plan smart, and execute together.",
+];
+
 export function WelcomeSection({
-  quote = "Turn your ideas into focused, well-managed work.",
+  quote,
   name = "there",
 }: {
   quote?: string;
   name?: string;
 }) {
   const displayName = name.trim() || "there";
+
+  const displayQuote =
+    quote ?? quotes[Math.floor(Math.random() * quotes.length)];
 
   return (
     <section className="relative isolate overflow-hidden rounded-2xl border border-border/70 bg-card px-5 py-5 shadow-sm sm:px-6 sm:py-6">
@@ -27,7 +48,7 @@ export function WelcomeSection({
             Welcome back, {displayName}
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-            {quote}
+            {displayQuote}
           </p>
         </div>
       </div>

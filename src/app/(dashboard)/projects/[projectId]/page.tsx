@@ -1,6 +1,6 @@
 import { ProjectDetails } from "./components/project-details";
 import { UploadedDocuments } from "./components/uploaded-documents";
-import { IssueBoard } from "./components/issue-board";
+import { IssueBoard } from "./components/issue/issue-board";
 import { getProjectById } from "./actions/action";
 import { getSession } from "@/lib/session";
 import { notFound } from "next/navigation";
@@ -14,17 +14,17 @@ export default async function ProjectPage({
 }) {
   const [{ projectId }, session] = await Promise.all([params, getSession()]);
   const orgId = session?.session?.activeOrganizationId;
-
   if (!orgId) {
     notFound();
   }
 
-  const projectResponse = await getProjectById({ orgId, projectId });
-  if (!projectResponse.success) {
+  const res = await getProjectById({ orgId, projectId });
+  if (!res.success) {
+    console.error(res.errormessage);
     notFound();
   }
 
-  const project = projectResponse.data;
+  const project = res.data;
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -34,6 +34,7 @@ export default async function ProjectPage({
         </div>
         <div className="min-w-0 max-xl:order-first xl:col-start-2 xl:row-start-1">
           <ProjectDetails
+            orgId={orgId}
             project={{
               id: project.id,
               name: project.name,
@@ -41,11 +42,12 @@ export default async function ProjectPage({
               status: project.status,
               description: project.description || "",
               createdBy: project.createdBy,
+              memberRole: project.role,
             }}
           />
         </div>
       </div>
-      {/* <IssueBoard orgId={orgId} projectId={projectId} /> */}
+      <IssueBoard orgId={orgId} projectId={projectId} />
     </div>
   );
 }
