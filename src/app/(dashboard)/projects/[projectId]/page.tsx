@@ -30,7 +30,7 @@ export default async function ProjectPage({
     <div className="flex w-full flex-col gap-5">
       <div className="grid w-full gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(280px,340px)] xl:items-stretch">
         <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-          {/* <UploadedDocuments orgId={orgId} projectId={projectId} /> */}
+          <UploadedDocuments orgId={orgId} projectId={projectId} />
         </div>
         <div className="min-w-0 max-xl:order-first xl:col-start-2 xl:row-start-1">
           <ProjectDetails

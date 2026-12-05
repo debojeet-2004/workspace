@@ -16,11 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import {
-  completeDocumentUpload,
-  getDocumentUploadUrl,
-} from "../actions/uplode_doc";
 import { useRouter } from "next/navigation";
+import { uploadDocumentAction } from "../actions/document-action";
 
 export function UploadDocumentButton({
   orgId,
@@ -95,44 +92,27 @@ export function UploadDocumentButton({
     setIsUploading(true);
 
     try {
-      const filename = `${name.trim()}.pdf`;
-      const filetype = "application/pdf";
-
-      const { documentId, signedUrl } = await getDocumentUploadUrl({
+      const result = await uploadDocumentAction({
         orgId,
         projectId,
-        filename,
-        filetype,
+        filename: `${name.trim()}.pdf`,
+        file,
       });
 
-      const uploadResponse = await fetch(signedUrl, {
-        method: "PUT",
-        headers: {
-          "Content-Type": filetype,
-        },
-        body: file,
-        credentials: "omit",
-      });
-
-      if (!uploadResponse.ok) {
+      if (!result.success) {
         throw new Error(
-          `Could not upload file to storage (${uploadResponse.status}).`,
+          result.errormessage || "Could not upload document.",
         );
       }
-
-      const completion = await completeDocumentUpload({
-        orgId,
-        projectId,
-        documentId,
-      });
 
       toast.add({
         type: "success",
         title: "Document uploaded",
         description:
-          completion.message ||
+          result.data.message ||
           `${name.trim()} has been added to this project.`,
       });
+
       resetForm();
       setOpen(false);
       router.refresh();
@@ -143,6 +123,7 @@ export function UploadDocumentButton({
         description:
           error instanceof Error ? error.message : "Please try again.",
       });
+
       console.error("Upload document error:", error);
     } finally {
       setIsUploading(false);

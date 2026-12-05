@@ -1,5 +1,7 @@
 "use server";
 
+import { getSignedUrlService, markDocUploadedService } from "@/services/documents";
+import { failure } from "@/services/utility";
 import { cookies } from "next/headers";
 
 type SignedUrlResponse = {
@@ -94,4 +96,53 @@ export async function completeDocumentUpload({
   }
 
   return result;
+}
+
+
+
+
+
+export async function getDocumentUploadUri({
+  orgId,
+  projectId,
+  filename,
+  filetype,
+  file
+}: {
+  orgId: string;
+  projectId: string;
+  filename: string;
+  filetype: string;
+  file: File;
+}) {
+  const res = await getSignedUrlService({
+    orgId,
+    projectId,
+    fileName: filename,
+    fileType: filetype
+  })
+
+  if (!res.success) return failure("Could't get the Signed Url")
+
+  const uplodeRes = await fetch(res.data.url, {
+    method: "PUT",
+    headers: {
+      "Content-Type": filetype,
+    },
+    body: file,
+    credentials: "omit",
+  })
+  if (!uplodeRes.ok) {
+    throw new Error(
+      `Could not upload file to storage (${uplodeRes.status}).`,
+    );
+  }
+
+  const completion = await markDocUploadedService({
+    orgId,
+    projectId,
+    documentId: res.data.docId,
+  });
+
+
 }

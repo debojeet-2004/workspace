@@ -5,6 +5,7 @@ import { AppSidebar } from "./components/appSidebar";
 import { MenuBar } from "./components/menu-bar";
 import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
+import { Spinner } from "@/components/ui/spinner";
 
 async function DashboardContent({
   children,
@@ -36,7 +37,11 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={<div className="p-6">Loading dashboard...</div>}>
+    <Suspense fallback={
+      <div className="h-screen w-full flex justify-center items-center p-6">
+        <Spinner/>
+      </div>
+    }>
       <DashboardContent>{children}</DashboardContent>
     </Suspense>
   );

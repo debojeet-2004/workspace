@@ -30,7 +30,7 @@ export function MenuBar() {
       /> */}
 
       <div className="flex items-center justify-center">
-        <GithubButton />
+        {/* <GithubButton /> */}
         <NotificationSection />
       </div>
     </header>

@@ -53,6 +53,37 @@ export const getProjects = async (
   };
 };
 
+export const getProjectIdById = async (
+  projectId: string,
+  orgId: string,
+  userId: string,
+) => {
+  const [project] = await db
+    .select({
+      id: projects.id,
+    })
+    .from(projects)
+    .innerJoin(users, eq(projects.createdBy, users.id))
+    .innerJoin(
+      projectMembers,
+      and(
+        eq(projectMembers.projectId, projects.id),
+        eq(projectMembers.orgId, projects.orgId),
+        eq(projectMembers.userId, userId),
+      ),
+    )
+    .where(
+      and(
+        eq(projects.id, projectId),
+        eq(projects.orgId, orgId),
+        isNull(projects.deletedAt),
+      ),
+    )
+    .limit(1);
+
+  return project;
+}
+
 export const getProjectById = async (
   projectId: string,
   orgId: string,
@@ -126,7 +157,7 @@ export const createProject = async (
 
     await tx.insert(projectMembers).values({
       orgId,
-      projectId: project.id,
+      projectId: project?.id!,
       userId,
       role: "project_manager",
     });
