@@ -113,10 +113,10 @@ export const chunkTextTask = task({
         success: true,
         documentId: payload.sourceId,
         chunkCount: insertedChunks.length,
-        chunkIds: insertedChunks.map((c) => c.id),
+        chunkIds: insertedChunks.map((c) => c?.id),
         chunks: insertedChunks.map((c, i) => ({
-          id: c.id,
-          content: c.content,
+          id: c?.id,
+          content: c?.content,
           chunkIndex: i,
         })),
       };

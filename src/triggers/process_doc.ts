@@ -1,4 +1,4 @@
-import { schemaTask, logger } from "@trigger.dev/sdk";
+import { schemaTask, logger, metadata } from "@trigger.dev/sdk";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 
@@ -30,6 +30,9 @@ export const processDocumentWorkflow = schemaTask({
       // 1️⃣ EXTRACT
       // =========================
       currentStep = "parsing";
+      metadata
+        .set("documentStatus", "processing")
+        .set("currentStep", currentStep);
 
       const extractRes = await extractTask
         .triggerAndWait({
@@ -50,6 +53,7 @@ export const processDocumentWorkflow = schemaTask({
       // 2️⃣ CHUNK
       // =========================
       currentStep = "chunking";
+      metadata.set("currentStep", currentStep);
 
       const chunkRes = await chunkTask
         .triggerAndWait({
@@ -69,6 +73,7 @@ export const processDocumentWorkflow = schemaTask({
       // 3️⃣ EMBED
       // =========================
       currentStep = "embedding";
+      metadata.set("currentStep", currentStep);
 
       await embedTask
         .triggerAndWait({
@@ -84,6 +89,9 @@ export const processDocumentWorkflow = schemaTask({
       // =========================
       // DONE
       // =========================
+      metadata
+        .set("documentStatus", "processed")
+        .set("currentStep", "completed");
 
       return {
         success: true,
@@ -95,6 +103,8 @@ export const processDocumentWorkflow = schemaTask({
         documentId: payload.documentId,
         error: error instanceof Error ? error.message : String(error),
       });
+
+      metadata.set("documentStatus", "failed").set("currentStep", currentStep);
 
       await db
         .update(documents)

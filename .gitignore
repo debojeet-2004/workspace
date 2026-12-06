@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# trigger tasks
+.trigger
+
 # next.js
 /.next/
 /out/

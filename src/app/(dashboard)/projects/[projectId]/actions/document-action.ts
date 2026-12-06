@@ -1,6 +1,12 @@
 "use server";
 
-import { getSignedUrlService, markDocUploadedService, uploadDocumentToS3Service } from "@/services/documents";
+import { getSession } from "@/lib/session";
+import {
+  deleteDocumentService,
+  getSignedUrlService,
+  markDocUploadedService,
+  uploadDocumentToS3Service,
+} from "@/services/documents";
 import { failure, handleActionError, success } from "@/services/utility";
 
 export async function uploadDocumentAction(input: {
@@ -46,9 +52,12 @@ export async function uploadDocumentAction(input: {
 
     return success({
       document: completion.data.document,
+      task: {
+        id: completion.data.task.id,
+        publicAccessToken: completion.data.task.publicAccessToken,
+      },
       message: "Document uploaded successfully.",
     });
-
   } catch (error) {
     return handleActionError(
       "uploadDocumentAction",
@@ -56,4 +65,27 @@ export async function uploadDocumentAction(input: {
       "Unable to upload document.",
     );
   }
+}
+
+
+
+export async function deleteDocumentAction(input: {
+  projectId: string;
+  documentId: string;
+}) {
+  const session = await getSession();
+  const orgId = session?.session?.activeOrganizationId;
+
+  if (!orgId) {
+    return {
+      success: false,
+      errormessage: "No active organization found",
+    };
+  }
+
+  return await deleteDocumentService({
+    orgId,
+    projectId: input.projectId,
+    documentId: input.documentId,
+  });
 }

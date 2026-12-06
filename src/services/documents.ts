@@ -6,7 +6,7 @@ import { organizations, projects } from "@/database/schema";
 import { db } from "@/database/drizzle";
 import { eq } from "drizzle-orm";
 import { getSignedUrl as getSignedUrlFromAws } from "@aws-sdk/s3-request-presigner";
-import { createDocument, getDocumentById, getDocuments, updateDocumentStatus } from "@/database/repositories/documents/repo";
+import { createDocument, deleteDocument, getDocumentById, getDocuments, updateDocumentStatus } from "@/database/repositories/documents/repo";
 import { processDocumentWorkflow } from "@/triggers/process_doc";
 
 
@@ -64,8 +64,8 @@ export const getSignedUrlService = async (input: {
 
         // Verify project exists in this org and is not soft-deleted.
         const isProject = await getProjectIdById(
-            input.orgId,
             input.projectId,
+            input.orgId,
             userId
         )
         if (!isProject) return failure("Project Not Found")
@@ -172,35 +172,35 @@ export const verifyS3Object = async (
 
 
 export const uploadDocumentToS3Service = async (input: {
-  signedUrl: string;
-  file: File;
-  fileType: string;
+    signedUrl: string;
+    file: File;
+    fileType: string;
 }) => {
-  try {
-    const response = await fetch(input.signedUrl, {
-      method: "PUT",
-      headers: {
-        "Content-Type": input.fileType,
-      },
-      body: input.file,
-      credentials: "omit",
-    });
+    try {
+        const response = await fetch(input.signedUrl, {
+            method: "PUT",
+            headers: {
+                "Content-Type": input.fileType,
+            },
+            body: input.file,
+            credentials: "omit",
+        });
 
-    if (!response.ok) {
-      return failure(
-        `Could not upload file to storage (${response.status}).`,
-      );
+        if (!response.ok) {
+            return failure(
+                `Could not upload file to storage (${response.status}).`,
+            );
+        }
+
+        return success(true);
+
+    } catch (error) {
+        return handleActionError(
+            "uploadDocumentToS3",
+            error,
+            "Unable to upload file to storage.",
+        );
     }
-
-    return success(true);
-
-  } catch (error) {
-    return handleActionError(
-      "uploadDocumentToS3",
-      error,
-      "Unable to upload file to storage.",
-    );
-  }
 };
 
 
@@ -293,13 +293,38 @@ export const markDocUploadedService = async (input: {
 
 // /** List documents for a project. */
 export const listDocuments = async (params: {
-  orgId: string;
-  projectId: string;
-  page: number;
-  limit: number;
+    orgId: string;
+    projectId: string;
+    page: number;
+    limit: number;
 }) => {
-  return await getDocuments(params);
+    return await getDocuments(params);
 };
+
+
+export const deleteDocumentService = async (input: {
+    orgId: string,
+    projectId: string,
+    documentId: string
+}) => {
+    const access = await authorize("document.delete", {
+        orgId: input.orgId,
+        projectId: input.projectId,
+    });
+    if (!access.success) {
+        return failure(access.errormessage);
+    }
+    const res = await deleteDocument(
+        input.documentId,
+        access.data.userId
+    )
+    if(!res) return failure("Could not Delete the Documentation")
+
+    return success({
+        docId: res.id,
+        mssg:"Document Successfully Deleted"
+    })
+}
 
 // /** Fetch a single document's live status / metadata. */
 // export const getDocumentById = async (

@@ -16,15 +16,19 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { deleteDocumentAction } from "../../actions/document-action";
+
 
 type DeleteDocumentButtonProps = {
   documentId: string;
   fileName: string;
+  projectId: string;
 };
 
 export function DeleteDocumentButton({
   documentId,
   fileName,
+  projectId
 }: DeleteDocumentButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -33,22 +37,23 @@ export function DeleteDocumentButton({
   function handleDelete() {
     startTransition(async () => {
       try {
-        // TODO: call the real delete service / server action here, e.g.
-        //
-        // const result = await deleteDocumentAction({ documentId });
-        // if (!result.success) throw new Error(result.error);
-        //
-        // Placeholder delay so the loading state is visible. Remove once the
-        // real call above is wired up.
-        await new Promise((resolve) => setTimeout(resolve, 600));
+        const result = await deleteDocumentAction({
+          projectId,
+          documentId,
+        });
+
+        if (!result.success) {
+          throw new Error(result.errormessage);
+        }
 
         toast.add({
           type: "success",
           title: "Document deleted",
           description: `${fileName} has been removed from this project.`,
         });
+
         setOpen(false);
-        router.refresh(); // re-fetch the list so the card disappears
+        router.refresh();
       } catch (error) {
         toast.add({
           type: "error",
@@ -58,6 +63,7 @@ export function DeleteDocumentButton({
               ? error.message
               : "Something went wrong. Please try again.",
         });
+
         console.error("Delete document error:", error);
       }
     });

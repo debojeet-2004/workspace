@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 import { uploadDocumentAction } from "../actions/document-action";
+import { useRegisterDocumentRun } from "./documents/document-realtime-provider";
 
 export function UploadDocumentButton({
   orgId,
@@ -27,6 +28,7 @@ export function UploadDocumentButton({
   projectId: string;
 }) {
   const router = useRouter();
+  const registerRun = useRegisterDocumentRun();
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
   const [file, setFile] = React.useState<File | null>(null);
@@ -100,10 +102,10 @@ export function UploadDocumentButton({
       });
 
       if (!result.success) {
-        throw new Error(
-          result.errormessage || "Could not upload document.",
-        );
+        throw new Error(result.errormessage || "Could not upload document.");
       }
+
+      registerRun(result.data.document.id, result.data.task);
 
       toast.add({
         type: "success",

@@ -17,9 +17,7 @@ export async function UploadedFilesContent({
     limit: 100,
   });
 
-  const failedCount = items.filter((item) =>
-    ["failed", "error"].includes(item.status.toLowerCase())
-  ).length;
+  const failedCount = items.filter((item) => item.status === "failed").length;
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -64,7 +62,7 @@ export async function UploadedFilesContent({
 
           <ul className="flex flex-col gap-2.5 p-4">
             {items.map((item) => (
-              <DocumentCard key={item.id} item={item} />
+              <DocumentCard key={item.id} item={item}  projectId={projectId}/>
             ))}
           </ul>
         </section>
