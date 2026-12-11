@@ -232,7 +232,11 @@ export function DocumentCard({
         {presentation.label}
       </span>
 
-      <DeleteDocumentButton documentId={item.id} fileName={displayName} projectId={projectId} />
+      <DeleteDocumentButton
+        documentId={item.id}
+        fileName={displayName}
+        projectId={projectId}
+      />
     </li>
   );
 }

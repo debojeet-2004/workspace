@@ -82,7 +82,7 @@ export const getProjectIdById = async (
     .limit(1);
 
   return project;
-}
+};
 
 export const getProjectById = async (
   projectId: string,

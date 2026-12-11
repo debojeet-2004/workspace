@@ -1,0 +1,484 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bc903322-92aa-45e1-8f9b-1735e56ebac4",
+  "prevIds": ["ba83ce00-772f-42c4-80c3-5ce3833304bd"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "project_chat_message_role"],
+      "writes": [
+        "s|enum|public.project_chat_message_role",
+        "n|enum|public.project_chat_message_role",
+        "e|enum|public.project_chat_message_role",
+        "n|type|public.project_chat_message_role"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "project_chat_messages"],
+      "writes": [
+        "s|tbl|public.project_chat_messages",
+        "n|tbl|public.project_chat_messages",
+        "e|tbl|public.project_chat_messages",
+        "n|rel|public.project_chat_messages",
+        "n|type|public.project_chat_messages",
+        "n|rel|public.project_chat_messages_pkey",
+        "n|rel|public.project_chat_messages_session_index_unique"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.project_chat_message_role"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "project_chat_sessions"],
+      "writes": [
+        "s|tbl|public.project_chat_sessions",
+        "n|tbl|public.project_chat_sessions",
+        "e|tbl|public.project_chat_sessions",
+        "n|rel|public.project_chat_sessions",
+        "n|type|public.project_chat_sessions",
+        "n|rel|public.project_chat_sessions_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "project_chat_sessions",
+        "project_chat_sessions_owner_idx"
+      ],
+      "writes": [
+        "s|idx|public.project_chat_sessions_owner_idx",
+        "n|idx|public.project_chat_sessions_owner_idx",
+        "e|idx|public.project_chat_sessions_owner_idx",
+        "n|rel|public.project_chat_sessions_owner_idx"
+      ],
+      "reads": [
+        "n|tbl|public.project_chat_sessions",
+        "n|sch|public",
+        "n|col|public.project_chat_sessions.project_id",
+        "n|col|public.project_chat_sessions.user_id",
+        "n|col|public.project_chat_sessions.updated_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "project_chat_messages"],
+      "writes": [
+        "s|fk|public.project_chat_messages.project_chat_messages_session_id_project_chat_sessions_id_fkey",
+        "n|fk|public.project_chat_messages.project_chat_messages_session_id_project_chat_sessions_id_fkey",
+        "e|fk|public.project_chat_messages.project_chat_messages_session_id_project_chat_sessions_id_fkey",
+        "n|con|public.project_chat_messages.project_chat_messages_session_id_project_chat_sessions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.project_chat_messages",
+        "n|sch|public",
+        "n|tbl|public.project_chat_sessions",
+        "n|sch|public",
+        "n|col|public.project_chat_messages.session_id",
+        "n|col|public.project_chat_sessions.id",
+        "e|uniqueness|public.project_chat_sessions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "project_chat_sessions"],
+      "writes": [
+        "s|fk|public.project_chat_sessions.project_chat_sessions_user_id_users_id_fkey",
+        "n|fk|public.project_chat_sessions.project_chat_sessions_user_id_users_id_fkey",
+        "e|fk|public.project_chat_sessions.project_chat_sessions_user_id_users_id_fkey",
+        "n|con|public.project_chat_sessions.project_chat_sessions_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.project_chat_sessions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.project_chat_sessions.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "project_chat_sessions"],
+      "writes": [
+        "s|fk|public.project_chat_sessions.project_chat_sessions_project_fk",
+        "n|fk|public.project_chat_sessions.project_chat_sessions_project_fk",
+        "e|fk|public.project_chat_sessions.project_chat_sessions_project_fk",
+        "n|con|public.project_chat_sessions.project_chat_sessions_project_fk"
+      ],
+      "reads": [
+        "n|tbl|public.project_chat_sessions",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.project_chat_sessions.project_id",
+        "n|col|public.project_chat_sessions.org_id",
+        "n|col|public.projects.id",
+        "n|col|public.projects.org_id",
+        "e|uniqueness|public.projects.id.org_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "project_chat_messages",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "project_chat_sessions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "project_chat_message_role",
+        "values": ["user", "assistant"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_messages",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_messages",
+        "name": "session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_messages",
+        "name": "role",
+        "type": "project_chat_message_role",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_messages",
+        "name": "content",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_messages",
+        "name": "message_index",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_messages",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "org_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "project_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "project_chat_sessions_owner_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "project_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "updated_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_messages",
+        "name": "project_chat_messages_session_id_project_chat_sessions_id_fkey",
+        "nameExplicit": false,
+        "columns": ["session_id"],
+        "schemaTo": "public",
+        "tableTo": "project_chat_sessions",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "project_chat_sessions_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": ["user_id"],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "project_chat_sessions_project_fk",
+        "nameExplicit": true,
+        "columns": ["project_id", "org_id"],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": ["id", "org_id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_messages",
+        "name": "project_chat_messages_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "project_chat_sessions_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_messages",
+        "name": "project_chat_messages_session_index_unique",
+        "nameExplicit": true,
+        "columns": ["session_id", "message_index"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

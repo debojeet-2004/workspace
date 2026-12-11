@@ -11,8 +11,4 @@ export type ProjectMember = {
 
 export type MemberTab = "members" | "activity";
 
-
-export type MemberRole =
-  | "project_manager"
-  | "developer"
-  | "viewer";
+export type MemberRole = "project_manager" | "developer" | "viewer";

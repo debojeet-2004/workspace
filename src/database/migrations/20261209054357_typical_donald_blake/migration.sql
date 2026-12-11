@@ -1,0 +1,1 @@
+ALTER TABLE "project_chat_sessions" ADD COLUMN "pinned" boolean DEFAULT false;

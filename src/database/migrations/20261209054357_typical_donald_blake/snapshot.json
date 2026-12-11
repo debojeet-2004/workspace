@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f8ef6e6c-3972-48f5-8531-ec0d72f50629",
+  "prevIds": ["71c4c28c-009a-4048-9354-a1ad240e8f0e"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "project_chat_sessions",
+        "pinned"
+      ],
+      "writes": [
+        "s|col|public.project_chat_sessions.pinned",
+        "n|col|public.project_chat_sessions.pinned",
+        "e|col|public.project_chat_sessions.pinned"
+      ],
+      "reads": ["n|tbl|public.project_chat_sessions", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "pinned",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

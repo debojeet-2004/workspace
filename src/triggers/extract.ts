@@ -21,7 +21,9 @@ interface ExtractPayload {
   fileType: string;
 }
 
-async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pageCount: number }> {
+async function extractPdf(
+  bytes: Uint8Array,
+): Promise<{ text: string; pageCount: number }> {
   // Check the header BEFORE extracting, because unpdf detaches the buffer
   if (!Buffer.from(bytes.subarray(0, 1024)).includes("%PDF-")) {
     throw new Error("Uploaded file content is not a PDF");
@@ -34,7 +36,7 @@ async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pageCount:
     text: Array.isArray(data.text) ? data.text.join("\n") : data.text,
     pageCount: data.totalPages || 1,
   };
-};
+}
 
 /**
  * Download file from S3 and extract its text.
@@ -75,7 +77,9 @@ export const extractTextTask = task({
       .where(eq(documents.id, payload.documentId));
 
     try {
-      const fileType = (payload.fileType.split(";", 1)[0] ?? "").trim().toLowerCase();
+      const fileType = (payload.fileType.split(";", 1)[0] ?? "")
+        .trim()
+        .toLowerCase();
       if (fileType !== "application/pdf" && fileType !== "pdf") {
         throw new Error("Only PDF files are supported");
       }

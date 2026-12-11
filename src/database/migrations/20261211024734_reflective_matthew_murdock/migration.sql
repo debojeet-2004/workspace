@@ -1,0 +1,1 @@
+ALTER TABLE "project_chat_sessions" ALTER COLUMN "pinned" SET NOT NULL;

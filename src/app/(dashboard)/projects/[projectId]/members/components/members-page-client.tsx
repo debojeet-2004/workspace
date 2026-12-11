@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -53,10 +52,7 @@ export function MembersPageClient({
       });
   }, [members, newestFirst, role, search]);
 
-  const pageCount = Math.max(
-    1,
-    Math.ceil(filteredMembers.length / PAGE_SIZE),
-  );
+  const pageCount = Math.max(1, Math.ceil(filteredMembers.length / PAGE_SIZE));
 
   const currentOffset = Math.min(offset, (pageCount - 1) * PAGE_SIZE);
 

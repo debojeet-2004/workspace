@@ -62,7 +62,7 @@ export async function UploadedFilesContent({
 
           <ul className="flex flex-col gap-2.5 p-4">
             {items.map((item) => (
-              <DocumentCard key={item.id} item={item}  projectId={projectId}/>
+              <DocumentCard key={item.id} item={item} projectId={projectId} />
             ))}
           </ul>
         </section>

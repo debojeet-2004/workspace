@@ -2,7 +2,6 @@
 
 import { getProjectMembersService } from "@/services/projectmembers";
 
-
 export type Member = {
   id: string;
   userName: string;
@@ -13,11 +12,10 @@ export type Member = {
   joinedAt: Date;
 };
 
-
-export const getprojectMembers = async(orgId:string, projectId:string) => {
-    const res = await getProjectMembersService({
-        orgId,
-        projectId
-    })
-    return res
-}
+export const getprojectMembers = async (orgId: string, projectId: string) => {
+  const res = await getProjectMembersService({
+    orgId,
+    projectId,
+  });
+  return res;
+};

@@ -1,0 +1,73 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "71c4c28c-009a-4048-9354-a1ad240e8f0e",
+  "prevIds": ["7d00d725-7514-4bd3-b6c1-577d2553b3aa"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "project_chat_sessions",
+        "active_turn_id"
+      ],
+      "writes": [
+        "s|col|public.project_chat_sessions.active_turn_id",
+        "n|col|public.project_chat_sessions.active_turn_id",
+        "e|col|public.project_chat_sessions.active_turn_id"
+      ],
+      "reads": ["n|tbl|public.project_chat_sessions", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "project_chat_sessions",
+        "turn_lock_expires_at"
+      ],
+      "writes": [
+        "s|col|public.project_chat_sessions.turn_lock_expires_at",
+        "n|col|public.project_chat_sessions.turn_lock_expires_at",
+        "e|col|public.project_chat_sessions.turn_lock_expires_at"
+      ],
+      "reads": ["n|tbl|public.project_chat_sessions", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "active_turn_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "turn_lock_expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -72,7 +72,11 @@ export async function IssueBoard({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <CreateIssueButton orgId={orgId} projectId={projectId} revalidate="project" />
+          <CreateIssueButton
+            orgId={orgId}
+            projectId={projectId}
+            revalidate="project"
+          />
 
           <Button
             render={<Link href={`/projects/${projectId}/issues`} />}

@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -71,9 +70,7 @@ function RoleBadge({ role }: { role: MemberRole }) {
 
 function GenderBadge({ gender }: { gender: string | null }) {
   if (!gender) {
-    return (
-      <span className="text-xs text-muted-foreground">Not specified</span>
-    );
+    return <span className="text-xs text-muted-foreground">Not specified</span>;
   }
 
   const normalizedGender = gender.toLowerCase();
@@ -81,9 +78,7 @@ function GenderBadge({ gender }: { gender: string | null }) {
   const isFemale = normalizedGender === "female";
 
   if (!isMale && !isFemale) {
-    return (
-      <span className="text-xs text-muted-foreground">{gender}</span>
-    );
+    return <span className="text-xs text-muted-foreground">{gender}</span>;
   }
 
   const Icon = isMale ? Mars : Venus;

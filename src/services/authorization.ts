@@ -31,6 +31,8 @@ const PROJECT_POLICIES = {
   "repo.read": ALL,
   "repo.link": WRITERS,
   "repo.unlink": WRITERS,
+
+  "chat.access": WRITERS,
 } as const;
 
 type OrgAction = "project.list" | "project.create";

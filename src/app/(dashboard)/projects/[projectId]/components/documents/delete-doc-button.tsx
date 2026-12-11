@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { deleteDocumentAction } from "../../actions/document-action";
 
-
 type DeleteDocumentButtonProps = {
   documentId: string;
   fileName: string;
@@ -28,7 +27,7 @@ type DeleteDocumentButtonProps = {
 export function DeleteDocumentButton({
   documentId,
   fileName,
-  projectId
+  projectId,
 }: DeleteDocumentButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);

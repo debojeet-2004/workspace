@@ -23,6 +23,7 @@ import {
   Upload,
   Users,
   ArrowLeft,
+  Bot,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -84,6 +85,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           title: "Project members",
           url: `/projects/${projectId}/members`,
           icon: Users,
+        },
+        {
+          title: "Chat Assistant",
+          url: `/projects/${projectId}/chat-assistant`,
+          icon: Bot,
         },
       ]
     : [];

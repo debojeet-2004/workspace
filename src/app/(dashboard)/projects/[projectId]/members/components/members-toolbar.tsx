@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Input } from "@/components/ui/input";
@@ -32,7 +31,6 @@ export function MembersToolbar({
 }) {
   return (
     <div className="flex flex-col gap-4 border-b py-4 lg:flex-row lg:items-center lg:justify-between">
-
       {/* Left: Team information */}
       <div className="flex shrink-0 items-center gap-3">
         <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
@@ -49,7 +47,6 @@ export function MembersToolbar({
 
       {/* Right: Search and filters */}
       <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-center lg:w-auto ">
-
         {/* Search */}
         <div className="relative min-w-0 flex-1 lg:w-64 lg:flex-none">
           <Search
@@ -68,7 +65,6 @@ export function MembersToolbar({
 
         {/* Filters */}
         <div className="flex shrink-0 items-center gap-2">
-
           <span className="hidden items-center gap-1.5 text-xs text-muted-foreground xl:flex">
             <Filter className="size-3.5" />
             Filter

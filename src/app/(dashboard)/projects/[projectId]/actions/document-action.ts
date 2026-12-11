@@ -67,8 +67,6 @@ export async function uploadDocumentAction(input: {
   }
 }
 
-
-
 export async function deleteDocumentAction(input: {
   projectId: string;
   documentId: string;

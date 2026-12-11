@@ -1,0 +1,73 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7d00d725-7514-4bd3-b6c1-577d2553b3aa",
+  "prevIds": ["bc903322-92aa-45e1-8f9b-1735e56ebac4"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "project_chat_sessions",
+        "summarized_history"
+      ],
+      "writes": [
+        "s|col|public.project_chat_sessions.summarized_history",
+        "n|col|public.project_chat_sessions.summarized_history",
+        "e|col|public.project_chat_sessions.summarized_history"
+      ],
+      "reads": ["n|tbl|public.project_chat_sessions", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "project_chat_sessions",
+        "last_summarized_message_index"
+      ],
+      "writes": [
+        "s|col|public.project_chat_sessions.last_summarized_message_index",
+        "n|col|public.project_chat_sessions.last_summarized_message_index",
+        "e|col|public.project_chat_sessions.last_summarized_message_index"
+      ],
+      "reads": ["n|tbl|public.project_chat_sessions", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "summarized_history",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "project_chat_sessions",
+        "name": "last_summarized_message_index",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

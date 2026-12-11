@@ -12,7 +12,7 @@ export default async function ProjectMembersPage({
     projectId: string;
   }>;
 }) {
-  const data = await getSession()
+  const data = await getSession();
   const orgId = data?.session.activeOrganizationId;
   if (!orgId) {
     redirect("/");
