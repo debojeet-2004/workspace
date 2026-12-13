@@ -29,7 +29,9 @@ export function ChatThread({
 
   // Keep the newest message (or the typing indicator) in view
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     bottomRef.current?.scrollIntoView({
       behavior: prefersReducedMotion ? "auto" : "smooth",
       block: "end",
@@ -39,7 +41,10 @@ export function ChatThread({
   if (sortedMessages.length === 0) {
     return (
       <div className="flex-1 overflow-y-auto">
-        <ChatEmptyState suggestions={suggestions} onSelectPrompt={onSelectPrompt} />
+        <ChatEmptyState
+          suggestions={suggestions}
+          onSelectPrompt={onSelectPrompt}
+        />
       </div>
     );
   }

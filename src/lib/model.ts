@@ -7,6 +7,7 @@ export const google = createGoogleGenerativeAI({
 // 🔹 Primary LLM (chat / generation)
 // export const BasicModel = google("gemini-2.5-flash");
 export const BaseModel = google("gemini-3.5-flash-lite");
+// export const BaseModel = google("gemini-3.8-flash");
 
 // Embedding model
 export const EmbeddingModel = google.embedding("gemini-embedding-2");

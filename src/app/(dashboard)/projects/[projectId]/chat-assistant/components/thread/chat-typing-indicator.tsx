@@ -4,7 +4,9 @@ interface ChatTypingIndicatorProps {
   className?: string;
 }
 
-export function ChatTypingIndicator({ className = "" }: ChatTypingIndicatorProps) {
+export function ChatTypingIndicator({
+  className = "",
+}: ChatTypingIndicatorProps) {
   return (
     <div role="status" className={`flex w-full gap-3 ${className}`}>
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-violet-400/30 bg-violet-500/15 text-violet-300">

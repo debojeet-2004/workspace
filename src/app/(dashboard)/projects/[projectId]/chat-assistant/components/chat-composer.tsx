@@ -59,7 +59,6 @@ export default function ChatComposer({
   return (
     <div className="sticky bottom-0 w-full bg-background px-4 pb-4 pt-2">
       <div className="mx-auto max-w-3xl">
-
         {error && (
           <div className="mb-3 flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/5 p-3">
             <div className="flex items-center gap-2 text-sm text-destructive">
@@ -68,7 +67,10 @@ export default function ChatComposer({
             </div>
 
             {onRetry && (
-              <button onClick={onRetry} className="flex items-center gap-1 text-sm text-destructive">
+              <button
+                onClick={onRetry}
+                className="flex items-center gap-1 text-sm text-destructive"
+              >
                 <RotateCcw className="size-3.5" />
                 Retry
               </button>

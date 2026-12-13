@@ -55,7 +55,7 @@ export default function ChatHistoryItemMenu({
             onClick={() => setIsDeleteDialogOpen(true)}
           >
             <Trash2 aria-hidden="true" />
-            Delete 
+            Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ALTER COLUMN "description" SET DEFAULT 'No project description provided. This workspace is used for managing projects, tasks, issues, and related activities.';

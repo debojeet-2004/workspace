@@ -149,7 +149,7 @@ export const searchProjectDocumentChunks = async (input: {
   limit?: number;
 }) => {
   const distance = cosineDistance(kbChunks.embedding, input.embedding);
-  const similarity = sql<number>`1 - ${distance}`;
+  const similarity = sql<number>`1 - (${distance})`;
 
   return db
     .select({
@@ -213,6 +213,7 @@ export const listUserProjectChatSessions = async (input: {
       // projectId: projectChatSessions.projectId,
       userId: projectChatSessions.userId,
       title: projectChatSessions.title,
+      pinned: projectChatSessions.pinned,
       // createdAt: projectChatSessions.createdAt,
       updatedAt: projectChatSessions.updatedAt,
     })
@@ -239,7 +240,6 @@ export const listUserProjectChatSessions = async (input: {
   return sessions;
 };
 
-
 export const getChatSessionById = async (input: {
   sessionId: string;
   orgId: string;
@@ -256,6 +256,7 @@ export const getChatSessionById = async (input: {
       summarizedHistory: projectChatSessions.summarizedHistory,
       lastSummarizedMessageIndex:
         projectChatSessions.lastSummarizedMessageIndex,
+      pinned: projectChatSessions.pinned,
       createdAt: projectChatSessions.createdAt,
       // updatedAt: projectChatSessions.updatedAt,
     })
@@ -439,17 +440,18 @@ export const deleteChatSession = async (input: {
 }) => {
   const [res] = await db
     .delete(projectChatSessions)
-    .where(and(
-      eq(projectChatSessions.id, input.sessionId),
-      eq(projectChatSessions.orgId, input.orgId),
-      eq(projectChatSessions.projectId, input.projectId),
-      eq(projectChatSessions.userId, input.userId),
-    ))
-    .returning({id:projectChatSessions.id})
+    .where(
+      and(
+        eq(projectChatSessions.id, input.sessionId),
+        eq(projectChatSessions.orgId, input.orgId),
+        eq(projectChatSessions.projectId, input.projectId),
+        eq(projectChatSessions.userId, input.userId),
+      ),
+    )
+    .returning({ id: projectChatSessions.id });
 
-  return res
-}
-
+  return res;
+};
 
 export const toggleChatSessionPin = async (input: {
   orgId: string;
@@ -475,5 +477,5 @@ export const toggleChatSessionPin = async (input: {
       pinned: projectChatSessions.pinned,
     });
 
-  return updated; 
+  return updated;
 };

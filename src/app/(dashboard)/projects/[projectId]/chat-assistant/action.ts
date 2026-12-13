@@ -10,7 +10,16 @@ import {
   togglePinConversationService,
 } from "@/services/chats/chat";
 import { failure, success } from "@/services/utility";
+import { getprojectDesc } from "@/database/repositories/projects/repo";
+import { authorize } from "@/services/authorization";
 
+
+const revalidateChatPage = () => {
+  revalidatePath(
+    "/projects/[projectId]/chat-assistant/[[...conversationId]]",
+    "page",
+  );
+};
 
 export const getConversations = async (input: {
   orgId: string;
@@ -50,13 +59,12 @@ export const getConversationMessages = async (input: {
   const mssgs = await getChatHistoryService({
     orgId: input.orgId,
     projectId: input.projectId,
-    sessionId: input.conversationId
-  })
+    sessionId: input.conversationId,
+  });
   if (!mssgs.success) return failure(mssgs.errormessage);
 
-  return mssgs
-}
-
+  return mssgs;
+};
 
 export const deleteConversation = async (input: {
   orgId: string;
@@ -67,7 +75,7 @@ export const deleteConversation = async (input: {
   if (!result.success) return failure(result.errormessage);
 
   // Refresh the history list
-  revalidatePath(`/projects/${input.projectId}/chat-assistant`, "layout");
+  revalidateChatPage();
 
   return result;
 };
@@ -80,12 +88,12 @@ export const togglePinConversation = async (input: {
   const result = await togglePinConversationService({
     orgId: input.orgId,
     projectId: input.projectId,
-    sessionId: input.conversationId
+    sessionId: input.conversationId,
   });
   if (!result.success) return failure(result.errormessage);
 
   // Refresh the history list
-  revalidatePath(`/projects/${input.projectId}/chat-assistant`, "layout");
+  revalidateChatPage();
 
   return result; // result.data = { id, pinned }
 };
@@ -94,7 +102,8 @@ const MAX_MESSAGE_LENGTH = 10000;
 const MAX_TITLE_LENGTH = 50;
 
 // Not exported on purpose: a "use server" file can only export async server actions.
-const getChatPath = (projectId: string) => `/projects/${projectId}/chat-assistant`;
+const getChatPath = (projectId: string) =>
+  `/projects/${projectId}/chat-assistant`;
 
 // Turn the first message into a short title: collapse whitespace, cut at 50 chars
 const buildTitle = (message: string) => {
@@ -120,7 +129,7 @@ const startConversationFromMessage = async (input: {
   if (!created.success) return failure(created.errormessage);
 
   // The new session must show up in the chat history
-  revalidatePath(getChatPath(input.projectId), "layout");
+  revalidateChatPage();
 
   return created;
 };
@@ -130,6 +139,7 @@ export const sendMessage = async (input: {
   projectId: string;
   conversationId?: string | null;
   message: string;
+  projectDescription: string;
 }) => {
   // Step 1: Validate the message before creating anything,
   // so a bad message never leaves an empty session behind
@@ -161,22 +171,21 @@ export const sendMessage = async (input: {
     isNewSession = true;
   }
 
-
   // Step 3: Send the message (saves it, asks the AI, saves the reply)
   const sent = await sendMessageService({
     orgId: input.orgId,
     projectId: input.projectId,
-    sessionId,
+    sessionId, //this is conversationID
     content: message,
+    projectDescription: input.projectDescription,
   });
   if (!sent.success)
     return isNewSession
       ? { ...failure(sent.errormessage), conversationId: sessionId }
       : failure(sent.errormessage);
 
-
   // Step 4: Refresh the history so updatedAt and the list order are current
-  revalidatePath(getChatPath(input.projectId), "layout");
+  revalidateChatPage();
 
   // Step 5: Return what the layout needs: the id (for the URL) and both messages
   return success({
@@ -184,4 +193,24 @@ export const sendMessage = async (input: {
     title,
     ...sent.data, // { userMessage, assistantMessage }
   });
-}
+};
+
+export const getProjectDescription = async (input: {
+  orgId: string;
+  projectId: string;
+}) => {
+  const access = await authorize("project.read", {
+    orgId: input.orgId,
+    projectId: input.projectId,
+  });
+  if (!access.success) return failure(access.errormessage);
+
+  const des = await getprojectDesc({
+    orgId: input.orgId,
+    userId: access.data.userId,
+    projectId: input.projectId,
+  });
+  if (!des) return failure("Project description not found.");
+
+  return success(des);
+};

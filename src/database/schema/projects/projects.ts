@@ -26,6 +26,10 @@ export const projectMemberRoleEnum = pgEnum("project_member_role", [
   "viewer",
 ]);
 
+export const DEFAULT_PROJECT_DESCRIPTION =
+    "No project description provided. This workspace is used for managing projects, tasks, issues, and related activities.";
+
+
 export const projects = pgTable(
   "projects",
   {
@@ -35,7 +39,7 @@ export const projects = pgTable(
       .references(() => organizations.id, { onDelete: "cascade" }),
 
     name: text("name").notNull(),
-    description: text("description"),
+    description: text("description").default(DEFAULT_PROJECT_DESCRIPTION),
     slug: text("slug").notNull().unique(),
     status: projectStatusEnum("status").notNull().default("planning"),
     createdBy: uuid("created_by")

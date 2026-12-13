@@ -7,6 +7,12 @@ import ChatComposer from "./chat-composer";
 import { ChatThread } from "./thread/chat-thread";
 import type { ChatMessage } from "./thread/chat-mssg-items";
 import { ChatConversation } from "./conversations/chat-history-item";
+import {
+  deleteConversation,
+  sendMessage,
+  togglePinConversation,
+} from "../action";
+import { toast } from "@/components/ui/toast";
 // TODO: uncomment once the sendMessage server action is built in ../action
 // import { sendMessage as sendMessageAction } from "../action";
 
@@ -16,6 +22,7 @@ interface ChatLayoutProps {
   conversationId: string | null; // comes from the URL (null = new chat)
   initialConversations: ChatConversation[];
   initialMessages: ChatMessage[]; // loaded on the server for the URL's conversation
+  initialProjectDescription: string;
 }
 
 function getNextMessageIndex(messages: ChatMessage[]) {
@@ -30,6 +37,7 @@ export default function ChatLayout({
   conversationId,
   initialConversations,
   initialMessages,
+  initialProjectDescription,
 }: ChatLayoutProps) {
   const router = useRouter();
   const basePath = `/projects/${projectId}/chat-assistant`;
@@ -42,28 +50,71 @@ export default function ChatLayout({
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastMessage, setLastMessage] = useState("");
+  const [createdConversationId, setCreatedConversationId] = useState<
+    string | null
+  >(null);
 
-  function handleTogglePin(id: string) {
+  const [projectDescription] = useState(initialProjectDescription);
+
+  function setPinned(id: string, pinned: boolean) {
     setConversations((current) =>
-      current.map((conversation) =>
-        conversation.id === id
-          ? { ...conversation, pinned: !(conversation.pinned ?? false) }
-          : conversation,
-      ),
+      current.map((c) => (c.id === id ? { ...c, pinned } : c)),
     );
   }
 
-  function handleDeleteConversation(id: string) {
-    setConversations((current) =>
-      current.filter((conversation) => conversation.id !== id),
-    );
+  async function handleTogglePin(id: string) {
+    const wasPinned = conversations.find((c) => c.id === id)?.pinned ?? false;
 
-    // If the open chat was deleted, go back to the new chat page
+    setPinned(id, !wasPinned); // optimistic
+
+    const result = await togglePinConversation({
+      orgId,
+      projectId,
+      conversationId: id,
+    });
+
+    if (!result.success) {
+      setPinned(id, wasPinned); // roll back
+      toast.add({
+        type: "error",
+        description: result.errormessage,
+      });
+      return;
+    }
+
+    setPinned(id, result.data.pinned); // trust the server's value
+    toast.add({
+      type: "success",
+      title: result.data.pinned ? "Conversation pinned" : "Conversation unpinned",
+      description: result.data.pinned
+        ? "This conversation was added to your pinned list."
+        : "This conversation was removed from your pinned list.",
+    });
+  }
+
+  async function handleDeleteConversation(id: string) {
+    const removed = conversations.find((c) => c.id === id);
+    setConversations((current) => current.filter((c) => c.id !== id));
+
+    const result = await deleteConversation({
+      orgId,
+      projectId,
+      sessionId: id,
+    });
+
+    if (!result.success) {
+      if (removed) setConversations((current) => [removed, ...current]);
+      toast.add({
+        type: "error",
+        description: result.errormessage,
+      });
+      return;
+    }
+
     if (id === conversationId) router.push(basePath);
   }
 
-  // isRetry: the user message is already in the thread, so don't add it twice.
-  async function sendMessage(message: string, { isRetry = false } = {}) {
+  async function handleSendMessage(message: string, { isRetry = false } = {}) {
     setLastMessage(message);
     setError(null);
     setIsGenerating(true);
@@ -83,23 +134,45 @@ export default function ChatLayout({
     }
 
     try {
-      // TODO: Call the sendMessage server action, then uncomment:
-      //
-      // const result = await sendMessageAction({ orgId, projectId, conversationId, message });
-      // if (!result.success) throw new Error(result.errormessage);
-      //
-      // setMessages((current) => [...current, result.data.assistantMessage]);
-      //
-      // New chat: the server created the session, so move the URL to it.
-      // The page re-renders on the server, which reloads the history list,
-      // and the key on <ChatLayout> remounts it with the saved messages.
-      // if (!conversationId) {
-      //   router.replace(`${basePath}/${result.data.conversationId}`);
-      // }
+      const result = await sendMessage({
+        orgId,
+        projectId,
+        conversationId: conversationId ?? createdConversationId,
+        message,
+        projectDescription,
+      });
+
+      if (!result.success) {
+        // The action returns the id when it created a session but the send failed
+        if (
+          "conversationId" in result &&
+          typeof result.conversationId === "string"
+        ) {
+          setCreatedConversationId(result.conversationId);
+        }
+        throw new Error(result.errormessage);
+      }
+
+      setMessages((current) => [...current, result.data.assistantMessage]);
+
+      // New chat: add it to the local history and update the URL.
+      if (!conversationId) {
+        const newConversation: ChatConversation = {
+          id: result.data.conversationId,
+          title: result.data.title ?? "New chat",
+          updatedAt: new Date(),
+          pinned: false,
+        };
+
+        setConversations((current) => [
+          newConversation,
+          ...current.filter((c) => c.id !== newConversation.id),
+        ]);
+
+        router.replace(`${basePath}/${result.data.conversationId}`);
+      }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to send message.",
-      );
+      setError(err instanceof Error ? err.message : "Failed to send message.");
       throw err; // lets the composer keep the typed text
     } finally {
       setIsGenerating(false);
@@ -109,17 +182,16 @@ export default function ChatLayout({
   function handleRetry() {
     if (!lastMessage) return;
     // Error is already shown through state, so swallow the rethrow here
-    sendMessage(lastMessage, { isRetry: true }).catch(() => {});
+    handleSendMessage(lastMessage, { isRetry: true }).catch(() => { });
   }
 
   function handleSelectPrompt(prompt: string) {
     if (isGenerating) return;
-    sendMessage(prompt).catch(() => {});
+    handleSendMessage(prompt).catch(() => { });
   }
 
   return (
     <main className="flex h-[calc(100dvh-4rem)] flex-col">
-
       {/* Header */}
       <header className="flex items-center py-3">
         <ChatHistory
@@ -128,13 +200,11 @@ export default function ChatLayout({
           onTogglePin={handleTogglePin}
           basePath={basePath}
           onDeleteConversation={handleDeleteConversation}
-
         />
       </header>
 
       {/* Chat area */}
       <section className="flex min-h-0 flex-1 flex-col">
-
         {/* Messages (or the empty state when there are none) */}
         <ChatThread
           messages={messages}
@@ -144,12 +214,11 @@ export default function ChatLayout({
 
         {/* Composer */}
         <ChatComposer
-          onSend={sendMessage}
+          onSend={handleSendMessage}
           isTurnActive={isGenerating}
           error={error}
           onRetry={handleRetry}
         />
-
       </section>
     </main>
   );

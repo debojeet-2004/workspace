@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "127d3094-9ecd-4ae2-99b9-4d5bff2b1da0",
+  "prevIds": [
+    "ef82eb06-8e82-442a-8d11-4380e10d6ab8"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "projects",
+        "description"
+      ],
+      "writes": [
+        "s|colprop|public.projects.description.default"
+      ],
+      "reads": [
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.projects.description"
+      ],
+      "sqlHash": "2293eedf8431ea17"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"projects\",\"description\"]",
+      "set": {
+        "default": "'No project description provided. This workspace is used for managing projects, tasks, issues, and related activities.'"
+      }
+    }
+  ]
+}

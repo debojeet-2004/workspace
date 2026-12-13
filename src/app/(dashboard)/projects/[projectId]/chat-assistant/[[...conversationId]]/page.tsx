@@ -1,9 +1,16 @@
 import { notFound, redirect } from "next/navigation";
 import ChatLayout from "../components/chat-layout";
 import { getSession } from "@/lib/session";
-import { getConversations } from "../action";
+import {
+  getConversationMessages,
+  getConversations,
+  getProjectDescription,
+} from "../action";
 import { ChatConversation } from "../components/conversations/chat-history-item";
 import type { ChatMessage } from "../components/thread/chat-mssg-items";
+import { DEFAULT_PROJECT_DESCRIPTION } from "@/database/schema";
+
+export const instant = false;
 
 export default async function ChatAssistantPage({
   params,
@@ -22,33 +29,53 @@ export default async function ChatAssistantPage({
   const orgId = session?.session?.activeOrganizationId;
   if (!orgId) redirect("/");
 
-  const result = await getConversations({
-    orgId,
-    projectId,
-  });
+  // Load the history list and (if the URL has a chat id) that chat's messages together
+  const [conversationsResult, messagesResult] = await Promise.all([
+    getConversations({ orgId, projectId }),
+    conversationId
+      ? getConversationMessages({ orgId, projectId, conversationId })
+      : null,
+  ]);
 
-  const initialConversations: ChatConversation[] = result.success
-    ? result.data.map((c) => ({
+  // The URL has a chat id that can't be loaded (wrong, deleted, or not yours)
+  if (messagesResult && !messagesResult.success) notFound();
+
+  const initialConversations: ChatConversation[] = conversationsResult.success
+    ? conversationsResult.data.map((c) => ({
         id: c.id,
         title: c.title ?? "New chat",
         updatedAt: c.updatedAt.toISOString(),
-        pinned: false,
+        pinned: c.pinned,
       }))
     : [];
 
-  // TODO: once getConversationMessages is built, load this chat's messages:
-  // const messagesResult = conversationId
-  //   ? await getConversationMessages({ orgId, projectId, conversationId })
-  //   : null;
-  // if (conversationId && !messagesResult?.success) notFound(); // wrong or foreign id
-  // const initialMessages: ChatMessage[] = messagesResult?.success ? messagesResult.data : [];
-  const initialMessages: ChatMessage[] = [];
+  const initialMessages: ChatMessage[] = messagesResult?.success
+    ? messagesResult.data.Chats
+    : [];
+
+
+  const res = await getProjectDescription({
+    orgId,
+    projectId,
+  });
+  if (!res.success) {
+    console.error(
+      "[ChatAssistantPage] Failed to fetch project description:",
+      res.errormessage,
+    );
+
+    notFound();
+  }
+  const description = res.success
+    ? res.data.description || DEFAULT_PROJECT_DESCRIPTION
+    : DEFAULT_PROJECT_DESCRIPTION;
 
   return (
     <ChatLayout
       key={conversationId ?? "new"} // resets all client state when the URL changes
       orgId={orgId}
       projectId={projectId}
+      initialProjectDescription={description}
       initialConversations={initialConversations}
       initialMessages={initialMessages}
       conversationId={conversationId}

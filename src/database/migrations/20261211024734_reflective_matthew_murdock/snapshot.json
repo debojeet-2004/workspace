@@ -3,9 +3,7 @@
   "version": "10",
   "dialect": "postgres",
   "id": "ef82eb06-8e82-442a-8d11-4380e10d6ab8",
-  "prevIds": [
-    "f8ef6e6c-3972-48f5-8531-ec0d72f50629"
-  ],
+  "prevIds": ["f8ef6e6c-3972-48f5-8531-ec0d72f50629"],
   "footprints": [
     {
       "statementType": "alter_column",
@@ -15,9 +13,7 @@
         "project_chat_sessions",
         "pinned"
       ],
-      "writes": [
-        "s|colprop|public.project_chat_sessions.pinned.notNull"
-      ],
+      "writes": ["s|colprop|public.project_chat_sessions.pinned.notNull"],
       "reads": [
         "n|tbl|public.project_chat_sessions",
         "n|sch|public",

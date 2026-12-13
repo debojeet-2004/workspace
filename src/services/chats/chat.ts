@@ -21,6 +21,7 @@ import {
   saveAssistantReply,
   updateChatSummary,
 } from "./helper";
+import { classifyMessage, ClassifyMessageOutput } from "./decision";
 
 const projectInputSchema = z.object({
   orgId: z.uuid(),
@@ -42,6 +43,7 @@ const chatHistoryInputSchema = projectInputSchema.extend({
 
 const sendMessageInputSchema = chatHistoryInputSchema.extend({
   content: z.string().trim().min(1).max(10000),
+  projectDescription: z.string(),
 });
 
 const deleteConversationInputSchema = projectInputSchema.extend({
@@ -112,7 +114,7 @@ export const createConversationService = async (input: {
   }
 };
 
-// this is for fetching the conversations sessions 
+// this is for fetching the conversations sessions
 export const listConversationService = async (input: {
   orgId: string;
   projectId: string;
@@ -142,7 +144,6 @@ export const listConversationService = async (input: {
     );
   }
 };
-
 
 export const deleteConversationService = async (input: {
   orgId: string;
@@ -174,7 +175,6 @@ export const deleteConversationService = async (input: {
     );
   }
 };
-
 
 export const getChatHistoryService = async (input: {
   orgId: string;
@@ -213,32 +213,55 @@ export const getChatHistoryService = async (input: {
   }
 };
 
-// Replace the existing sendMessageService in chat.ts with this. Imports stay the same.
-//
-// This is the main orchestrator for one chat turn:
-//   validate -> authorize -> lock -> save user message -> find docs
-//   -> (summarize) -> ask the AI -> save the reply -> unlock
-
+/**
+ * Orchestrates the complete AI chat message lifecycle.
+ *
+ * @param input - Chat request details.
+ * @param input.orgId - Organization ID.
+ * @param input.projectId - Project ID.
+ * @param input.sessionId - Chat session ID.
+ * @param input.content - User's message.
+ *
+ * @returns A success response containing the saved user message and AI reply,
+ * or a failure response if any operation fails.
+ *
+ * @description
+ * Execution flow:
+ * 1. Validates the input and authorizes the user.
+ * 2. Verifies the chat session and acquires a turn lock.
+ * 3. Loads conversation history and saves the user's message.
+ * 4. Classifies the message using Gemini Decision 1.
+ * 5. Runs RAG only for sufficiently confident project-related messages.
+ * 6. Updates the conversation summary.
+ * 7. Sends conversation history and available documentation context to the main LLM.
+ * 8. Saves the assistant's response.
+ * 9. Releases the chat lock in all cases.
+ */
 export const sendMessageService = async (input: {
   orgId: string;
   projectId: string;
   sessionId: string;
   content: string;
+  projectDescription: string;
 }) => {
   try {
-    // Step 1: Validate the input (shape, message length, ids)
+    // STEP 1: Validate the incoming request
     const parsed = sendMessageInputSchema.safeParse(input);
+
     if (!parsed.success) {
       return failure(
         parsed.error.issues[0]?.message ?? "Invalid chat message.",
       );
     }
 
-    // Step 2: Check the user is allowed to use chat in this project
+    // STEP 2: Authorize the user
     const access = await authorize("chat.access", parsed.data);
-    if (!access.success) return failure(access.errormessage);
 
-    // Step 3: Build the scope that every later call uses
+    if (!access.success) {
+      return failure(access.errormessage);
+    }
+
+    // STEP 3: Build the scope for all subsequent operations
     const scope = {
       orgId: parsed.data.orgId,
       projectId: parsed.data.projectId,
@@ -246,105 +269,193 @@ export const sendMessageService = async (input: {
       userId: access.data.userId,
     };
 
-    // Step 4: Make sure the chat session exists and belongs to this user
+    // STEP 4: Verify that the chat session exists
     const session = await getChatSessionById(scope);
-    if (!session) return failure("Chat session not found.");
 
-    // Step 5: Take the lock, so only one reply runs at a time per chat
+    if (!session) {
+      return failure("Chat session not found.");
+    }
+
+    // STEP 5: Acquire a lock to prevent concurrent chat replies
     const lockToken = await tryAcquireChatTurn(scope);
+
     if (!lockToken) {
       return failure("A reply is already in progress for this chat.");
     }
 
     try {
-      // Step 6: Load the session and its existing messages
+      // STEP 6: Load existing conversation history
       let context = await getChatContext(scope);
-      if (!context) return failure("Chat session not found.");
 
-      // Step 7: Save the user's message first, so it is never lost if a later step fails
-      const userMessageIndex = (context.messages.at(-1)?.messageIndex ?? -1) + 1;
+      if (!context) {
+        return failure("Chat session not found.");
+      }
+
+      // STEP 7: Save the user's message before processing
+      const userMessageIndex =
+        (context.messages.at(-1)?.messageIndex ?? -1) + 1;
+
       const userMessage = await addChatMessage({
         ...scope,
         role: "user",
         content: parsed.data.content,
         messageIndex: userMessageIndex,
       });
-      if (!userMessage) return failure("Chat session not found.");
+
+      if (!userMessage) {
+        return failure("Chat session not found.");
+      }
 
       context = {
         ...context,
         messages: [...context.messages, userMessage],
       };
 
-      // Step 8: Search the project docs for content relevant to the question
-      // (calls the embedding model, so it gets its own error handling)
-      let documentContext: Awaited<ReturnType<typeof getProjectDocumentContext>>;
+      // STEP 8: Classify the user's message
+      // Gemini Decision 1 chooses CASUAL or PROJECT_RELATED
+      let classification: ClassifyMessageOutput;
+
       try {
-        documentContext = await getProjectDocumentContext(
-          scope,
-          parsed.data.content,
-        );
+        classification = await classifyMessage({
+          message: parsed.data.content,
+          projectDescription: parsed.data.projectDescription,
+        });
       } catch (error) {
-        console.error("[sendMessageService] document search failed:", error);
+        console.error(
+          "[sendMessageService] message classification failed:",
+          error,
+        );
+
         return failure(
-          "Couldn't search the project documentation. Your message was saved, please try again.",
+          "Couldn't classify your message. Your message was saved, please try again.",
         );
       }
 
-      // Helper for the last step: save the assistant message and return both messages
-      const saveReply = async (content: string) => {
+      console.log("CLASSIFICATION :", classification);
+
+      //  STEP 8A: Handle out-of-scope messages without calling an LLM
+      const OUT_OF_SCOPE_REPLY =
+        "I'm designed to help with this workspace and its projects. I can't answer questions outside that scope.";
+
+      if (classification.intent === "OUT_OF_SCOPE") {
         const assistantMessage = await saveAssistantReply(
           scope,
-          content,
+          OUT_OF_SCOPE_REPLY,
           userMessageIndex + 1,
         );
-        if (!assistantMessage) return failure("Chat session not found.");
-        return success({ userMessage, assistantMessage });
-      };
 
-      // Step 9: If there are no docs, they are still processing, or nothing is relevant,
-      // save a fixed reply and skip the AI
-      if (documentContext.status !== "ready") {
-        return saveReply(documentContext.reply);
+        if (!assistantMessage) {
+          return failure("Failed to save assistant response.");
+        }
+
+        return success({
+          userMessage,
+          assistantMessage,
+        });
       }
 
-      // Step 10: Fold older messages into the summary to keep the prompt short.
-      // A failed summary must not block the reply, so log it and use the old summary.
+      // STEP 9: Decide whether documentation-based RAG is required
+      const shouldRunRag =
+        classification.intent === "PROJECT_RELATED" &&
+        classification.probabilities.PROJECT_RELATED >= 0.75;
+
+      // These values are passed to the main LLM
+      let documentationContext: string | undefined;
+      let documentationNote: string | undefined;
+
+      // STEP 10: Run RAG only for sufficiently confident project-related messages
+      if (shouldRunRag) {
+        try {
+          const documentContext = await getProjectDocumentContext(
+            scope,
+            parsed.data.content,
+          );
+
+          if (documentContext.status === "ready") {
+            // Relevant documentation was successfully retrieved
+            documentationContext = documentContext.context;
+
+            // Handle an empty context if the helper returns one
+            if (!documentationContext?.trim()) {
+              documentationContext = undefined;
+              documentationNote =
+                "No relevant project documentation was found for this question.";
+            }
+          } else {
+            // Documents are unavailable, processing, or no usable context exists
+            documentationNote = documentContext.reply;
+          }
+        } catch (error) {
+          console.error("[sendMessageService] document search failed:", error);
+
+          return failure(
+            "Couldn't search the project documentation. Your message was saved, please try again.",
+          );
+        }
+      } else if (classification.intent === "PROJECT_RELATED") {
+        // Project-related classification was not confident enough for RAG
+        documentationNote =
+          "The message was classified as project-related, but the classification confidence was below the RAG threshold. Answer without retrieved documentation.";
+      }
+
+      // STEP 11: Update the conversation summary
+      // A summary failure must not prevent the AI from answering
       try {
         context = await updateChatSummary(scope, context);
       } catch (error) {
         console.error("[sendMessageService] summary update failed:", error);
       }
 
-      // Step 11: Ask the AI, using the summary, recent messages and the doc context
+      // STEP 12: Build the conversation prompt and call the main LLM
       let answer: string;
+
       try {
         const chatPrompt = getChatMessagesForContext(context);
+
         answer = await generateChatResponse({
           ...chatPrompt,
-          documentationContext: documentContext.context,
+          documentationContext,
+          documentationNote,
         });
       } catch (error) {
         console.error("[sendMessageService] AI response failed:", error);
+
         return failure(
           "The AI couldn't answer right now. Your message was saved, please try again.",
         );
       }
 
-      if (!answer) {
+      // STEP 13: Validate the AI response
+      if (!answer?.trim()) {
         return failure(
           "The AI did not return an answer. Your message was saved, please try again.",
         );
       }
 
-      // Step 12: Save the AI's reply and return { userMessage, assistantMessage }
-      return saveReply(answer);
+      // STEP 14: Save the assistant's response
+      const assistantMessage = await saveAssistantReply(
+        scope,
+        answer,
+        userMessageIndex + 1,
+      );
+
+      if (!assistantMessage) {
+        return failure("Chat session not found.");
+      }
+
+      return success({
+        userMessage,
+        assistantMessage,
+      });
     } finally {
-      // Always release the lock, whether the turn succeeded or failed
-      await releaseChatTurn({ ...scope, lockToken });
+      // STEP 15: Always release the lock
+      await releaseChatTurn({
+        ...scope,
+        lockToken,
+      });
     }
   } catch (error) {
-    // Only truly unexpected errors reach here (auth, database, lock, saving the reply)
+    // Handle unexpected errors
     return handleActionError(
       "sendChatMessage",
       error,

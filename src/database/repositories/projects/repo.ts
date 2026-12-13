@@ -258,3 +258,25 @@ export const slugTaken = async (
 
   return !!project;
 };
+
+export const getprojectDesc = async (input: {
+  orgId: string;
+  userId: string;
+  projectId: string;
+}) => {
+  const [res] = await db
+    .select({
+      description: projects.description,
+    })
+    .from(projects)
+    .where(
+      and(
+        eq(projects.id, input.projectId),
+        eq(projects.orgId, input.orgId),
+        eq(projects.createdBy, input.userId),
+      ),
+    )
+    .limit(1);
+
+  return res;
+};
