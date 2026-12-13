@@ -53,7 +53,6 @@ export default async function ChatAssistantPage({
     ? messagesResult.data.Chats
     : [];
 
-
   const res = await getProjectDescription({
     orgId,
     projectId,

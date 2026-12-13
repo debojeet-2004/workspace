@@ -27,8 +27,7 @@ export const projectMemberRoleEnum = pgEnum("project_member_role", [
 ]);
 
 export const DEFAULT_PROJECT_DESCRIPTION =
-    "No project description provided. This workspace is used for managing projects, tasks, issues, and related activities.";
-
+  "No project description provided. This workspace is used for managing projects, tasks, issues, and related activities.";
 
 export const projects = pgTable(
   "projects",

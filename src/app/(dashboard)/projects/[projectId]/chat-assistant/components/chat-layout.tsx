@@ -85,7 +85,9 @@ export default function ChatLayout({
     setPinned(id, result.data.pinned); // trust the server's value
     toast.add({
       type: "success",
-      title: result.data.pinned ? "Conversation pinned" : "Conversation unpinned",
+      title: result.data.pinned
+        ? "Conversation pinned"
+        : "Conversation unpinned",
       description: result.data.pinned
         ? "This conversation was added to your pinned list."
         : "This conversation was removed from your pinned list.",
@@ -182,12 +184,12 @@ export default function ChatLayout({
   function handleRetry() {
     if (!lastMessage) return;
     // Error is already shown through state, so swallow the rethrow here
-    handleSendMessage(lastMessage, { isRetry: true }).catch(() => { });
+    handleSendMessage(lastMessage, { isRetry: true }).catch(() => {});
   }
 
   function handleSelectPrompt(prompt: string) {
     if (isGenerating) return;
-    handleSendMessage(prompt).catch(() => { });
+    handleSendMessage(prompt).catch(() => {});
   }
 
   return (

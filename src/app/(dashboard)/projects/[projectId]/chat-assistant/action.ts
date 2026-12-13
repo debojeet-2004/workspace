@@ -13,7 +13,6 @@ import { failure, success } from "@/services/utility";
 import { getprojectDesc } from "@/database/repositories/projects/repo";
 import { authorize } from "@/services/authorization";
 
-
 const revalidateChatPage = () => {
   revalidatePath(
     "/projects/[projectId]/chat-assistant/[[...conversationId]]",
