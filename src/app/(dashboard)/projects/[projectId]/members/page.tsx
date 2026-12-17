@@ -1,23 +1,33 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getSession } from "@/lib/session";
 import { getprojectMembers } from "./action";
 import { MembersPageClient } from "./components/members-page-client";
-import { redirect } from "next/navigation";
 
-export const instant = false;
+function MembersSkeleton() {
+  return (
+    <div className="mx-auto flex w-full flex-col gap-5">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <Skeleton className="h-16 w-72 rounded-2xl" />
+        <Skeleton className="h-10 w-36 rounded-xl" />
+      </div>
+      <Skeleton className="h-10 w-56 rounded-xl" />
+      <Skeleton className="h-96 w-full rounded-2xl" />
+    </div>
+  );
+}
 
-export default async function ProjectMembersPage({
+async function MembersContent({
   params,
 }: {
-  params: Promise<{
-    projectId: string;
-  }>;
+  params: Promise<{ projectId: string }>;
 }) {
-  const data = await getSession();
+  const [data, { projectId }] = await Promise.all([getSession(), params]);
   const orgId = data?.session.activeOrganizationId;
   if (!orgId) {
     redirect("/");
   }
-  const { projectId } = await params;
 
   const response = await getprojectMembers(orgId, projectId);
   if (!response.success) {
@@ -30,5 +40,19 @@ export default async function ProjectMembersPage({
       projectId={projectId}
       members={response.data}
     />
+  );
+}
+
+export default function ProjectMembersPage({
+  params,
+}: {
+  params: Promise<{
+    projectId: string;
+  }>;
+}) {
+  return (
+    <Suspense fallback={<MembersSkeleton />}>
+      <MembersContent params={params} />
+    </Suspense>
   );
 }

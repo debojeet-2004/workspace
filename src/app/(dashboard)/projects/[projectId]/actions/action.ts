@@ -21,7 +21,12 @@ import {
   updateProjectschema,
   updateProjectService,
 } from "@/services/projects";
-import { revalidatePath } from "next/cache";
+import {
+  orgProjectsTag,
+  projectIssuesTag,
+  projectTag,
+} from "@/lib/cache-tags";
+import { revalidatePath, updateTag } from "next/cache";
 import { cookies } from "next/headers";
 
 export const getProjectById = async ({
@@ -52,6 +57,15 @@ export const updateProject = async ({
     projectId,
     project: data,
   });
+
+  if (project.success) {
+    updateTag(projectTag(orgId, projectId));
+    updateTag(orgProjectsTag(orgId));
+    revalidatePath(`/projects/${projectId}`);
+    revalidatePath("/projects");
+    revalidatePath("/dashboard");
+  }
+
   return project;
 };
 
@@ -113,7 +127,9 @@ export const updateIssue = async ({
   });
 
   if (updatedIssue.success) {
+    updateTag(projectIssuesTag(orgId, projectId));
     revalidatePath(`/projects/${projectId}/issues`);
+    revalidatePath(`/projects/${projectId}`);
   }
 
   return updatedIssue;
@@ -160,7 +176,9 @@ export const assignIssueToMember = async ({
   });
 
   if (response.success) {
+    updateTag(projectIssuesTag(orgId, projectId));
     revalidatePath(`/projects/${projectId}/issues`);
+    revalidatePath(`/projects/${projectId}`);
   }
   return response;
 };
@@ -184,7 +202,9 @@ export const unassignIssueFromMember = async ({
   });
 
   if (response.success) {
+    updateTag(projectIssuesTag(orgId, projectId));
     revalidatePath(`/projects/${projectId}/issues`);
+    revalidatePath(`/projects/${projectId}`);
   }
   return response;
 };
@@ -201,7 +221,9 @@ export const deleteIssue = async ({
   const response = await deleteIssueService({ orgId, projectId, issueId });
 
   if (response.success) {
+    updateTag(projectIssuesTag(orgId, projectId));
     revalidatePath(`/projects/${projectId}/issues`);
+    revalidatePath(`/projects/${projectId}`);
   }
   return response;
 };
@@ -251,8 +273,13 @@ export const createIssue = async ({
     issue,
   });
 
-  if (revalidate == "project") revalidatePath(`/projects/${projectId}`);
-  if (revalidate == "issues") revalidatePath(`/projects/${projectId}/issues`);
+  if (newIssue.success) {
+    updateTag(projectIssuesTag(orgId, projectId));
+    if (revalidate === "project" || revalidate === "issues") {
+      revalidatePath(`/projects/${projectId}`);
+      revalidatePath(`/projects/${projectId}/issues`);
+    }
+  }
   return newIssue;
 };
 

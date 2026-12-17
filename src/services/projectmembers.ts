@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import {
   addProjectMember,
   getProjectCreator,
@@ -7,10 +8,18 @@ import {
   removeProjectMember,
   updateProjectMemberRole,
 } from "@/database/repositories/projectMembers/repo";
+import { projectMembersTag } from "@/lib/cache-tags";
 import { projectMemberRoleEnum } from "@/database/schema";
 import { authorize } from "./authorization";
 import { failure, handleActionError, isUuid, success } from "./utility";
 import { z } from "zod";
+
+async function getCachedProjectMembers(orgId: string, projectId: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(projectMembersTag(orgId, projectId));
+  return getProjectMembers(orgId, projectId);
+}
 
 const RoleSchema = z.enum(projectMemberRoleEnum.enumValues);
 export type ProjectMemberRole = z.infer<typeof RoleSchema>;
@@ -29,7 +38,7 @@ export const getProjectMembersService = async (input: {
     });
     if (!access.success) return failure(access.errormessage);
 
-    const members = await getProjectMembers(input.orgId, input.projectId);
+    const members = await getCachedProjectMembers(input.orgId, input.projectId);
     return success(members);
   } catch (error) {
     return handleActionError(

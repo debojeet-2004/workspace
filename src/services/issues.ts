@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import z from "zod";
 import {
   assignIssue,
@@ -10,6 +11,8 @@ import {
   updateIssue,
   type IssueListOptions,
 } from "@/database/repositories/issues/repo";
+import { projectIssuesTag } from "@/lib/cache-tags";
+import { getCurrentUser } from "@/lib/session";
 import { failure, handleActionError, success, isUuid } from "./utility";
 import {
   issuePriorityEnum,
@@ -17,6 +20,26 @@ import {
   issueTypeEnum,
 } from "@/database/schema";
 import { authorize } from "./authorization";
+
+async function getCachedIssues(
+  orgId: string,
+  projectId: string,
+  options: {
+    offset: number | undefined;
+    limit: number | undefined;
+    status: IssueListOptions["status"];
+    type: IssueListOptions["type"];
+    priority: IssueListOptions["priority"];
+    search: string | undefined;
+    newestFirst: boolean;
+    includeMeta: boolean;
+  },
+) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(projectIssuesTag(orgId, projectId));
+  return getIssues(orgId, projectId, options);
+}
 
 export async function getAllIssuesService(
   input: {
@@ -45,13 +68,19 @@ export async function getAllIssuesService(
     if (!access.success) {
       return failure(access.errormessage);
     }
-    const { rows, total, statusCounts } = await getIssues(
+    const { rows, total, statusCounts } = await getCachedIssues(
       input.orgId,
       input.projectId,
       {
-        ...input,
+        offset: input.offset,
         limit:
           input.limit === undefined ? undefined : Math.min(input.limit, 100),
+        status: input.status,
+        type: input.type,
+        priority: input.priority,
+        search: input.search?.trim() || undefined,
+        newestFirst: input.newestFirst ?? true,
+        includeMeta: input.includeMeta ?? true,
       },
     );
     const serializableRows = rows.map((row) => ({
@@ -97,14 +126,17 @@ export const createIssueService = async (input: {
     });
     if (!access.success) return failure(access.errormessage);
 
-    const issue = await createIssue(
-      access.data.userId,
-      input.projectId,
-      parsed.data,
-    );
+    const [issue, currentUser] = await Promise.all([
+      createIssue(access.data.userId, input.projectId, parsed.data),
+      getCurrentUser(),
+    ]);
     if (!issue) return failure("Unable to create the issue.");
 
-    return success(issue);
+    return success({
+      ...issue,
+      createdByName: currentUser?.name ?? "You",
+      userAvator: currentUser?.image ?? null,
+    });
   } catch (error) {
     return handleActionError(
       "createIssueService",

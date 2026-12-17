@@ -57,6 +57,13 @@ export const auth = betterAuth({
 
   // telling that the database is
   // using uuid as the primary key
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60,
+    },
+  },
+
   advanced: {
     database: {
       generateId: "uuid",

@@ -240,7 +240,7 @@ export const acceptInvitation = async (input: { invitationId: string }) => {
     if (alreadyMember) return failure("You are already in this project.");
 
     // Step 6: one transaction, mark accepted first, then add the member
-    const projectId = await db.transaction(async (tx) => {
+    const { projectId, orgId } = await db.transaction(async (tx) => {
       const accepted = await updateInvitation(
         invitation.id,
         { type: "status", status: "accepted", acceptedBy: user.id },
@@ -258,11 +258,11 @@ export const acceptInvitation = async (input: { invitationId: string }) => {
         tx,
       );
 
-      return invitation.projectId;
+      return { projectId: invitation.projectId, orgId: invitation.orgId };
     });
 
-    // Step 7: return the project id
-    return success({ projectId });
+    // Step 7: return the project id and org id
+    return success({ projectId, orgId });
   } catch (error) {
     if (error instanceof Error && error.message === "INVITE_NOT_PENDING") {
       return failure("This invitation is no longer valid.");

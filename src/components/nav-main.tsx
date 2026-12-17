@@ -81,11 +81,9 @@ export function NavMain({
                             }
                           >
                             <SidebarMenuSubButton
-                            // data-umami-event={`dashboard-${item.title}-${subItem.title}-button`}
+                              render={<Link href={subItem.url} />}
                             >
-                              <Link href={subItem.url}>
-                                <span>{subItem.title}</span>
-                              </Link>
+                              <span>{subItem.title}</span>
                             </SidebarMenuSubButton>
                           </SidebarMenuSubItem>
                         );
@@ -107,19 +105,15 @@ export function NavMain({
               }
             >
               <SidebarMenuButton
+                render={<Link href={item.url} />}
                 tooltip={item.title}
                 className={cn(
                   className,
                   item.isFocused && "dark:bg-zinc-800 rounded-md",
                 )}
               >
-                <Link
-                  href={item.url}
-                  className="flex w-full items-center gap-2"
-                >
-                  {item.icon && <item.icon />}
-                  <span>{item.title}</span>
-                </Link>
+                {item.icon && <item.icon />}
+                <span>{item.title}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           );

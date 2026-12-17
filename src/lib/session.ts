@@ -1,22 +1,9 @@
-"use server";
-
+import { cache } from "react";
 import { auth } from "./auth";
 import { headers } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 
-export async function getCurrentUser() {
-  try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
-    return session?.user || null;
-  } catch (error) {
-    console.error("ERROR GETTING CURRENT USER:", error);
-    return null;
-  }
-}
-
-export async function getSession() {
+export const getSession = cache(async () => {
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
@@ -24,7 +11,13 @@ export async function getSession() {
 
     return session;
   } catch (error) {
+    unstable_rethrow(error);
     console.error("ERROR GETTING SESSION:", error);
     return null;
   }
-}
+});
+
+export const getCurrentUser = cache(async () => {
+  const session = await getSession();
+  return session?.user || null;
+});

@@ -70,28 +70,25 @@ export const getSignedUrlService = async (input: {
 
     if (!BUCKET) return failure("S3_BUCKET_NAME is not configured");
 
-    // Verify project exists in this org and is not soft-deleted.
-    const isProject = await getProjectIdById(
-      input.projectId,
-      input.orgId,
-      userId,
-    );
-    if (!isProject) return failure("Project Not Found");
-
-    const [orgSlug] = await db
-      .select({ slug: organizations.slug })
-      .from(organizations)
-      .where(eq(organizations.id, input.orgId))
-      .limit(1);
-
-    const [projectSlug] = await db
-      .select({ slug: projects.slug })
-      .from(projects)
-      .where(eq(projects.id, input.projectId))
-      .limit(1);
+    const [isProject, [orgRow], [projectRow]] = await Promise.all([
+      getProjectIdById(input.projectId, input.orgId, userId),
+      db
+        .select({ slug: organizations.slug })
+        .from(organizations)
+        .where(eq(organizations.id, input.orgId))
+        .limit(1),
+      db
+        .select({ slug: projects.slug })
+        .from(projects)
+        .where(eq(projects.id, input.projectId))
+        .limit(1),
+    ]);
+    if (!isProject || !orgRow || !projectRow) {
+      return failure("Project Not Found");
+    }
 
     const finalFilename = buildS3Key(input.fileName, userId);
-    const storagePath = `${orgSlug}/${projectSlug}/${finalFilename}`;
+    const storagePath = `${orgRow.slug}/${projectRow.slug}/${finalFilename}`;
 
     // Create the presigned PUT URL (expires in 1 hour).
     const command = new PutObjectCommand({

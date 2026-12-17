@@ -34,6 +34,7 @@ export type IssueListOptions = {
   priority?: IssuePriority;
   search?: string;
   newestFirst?: boolean;
+  includeMeta?: boolean;
 };
 
 export const getIssues = async (
@@ -89,14 +90,23 @@ export const getIssues = async (
         : desc(issues.createdAt),
       options.newestFirst === false ? asc(issues.id) : desc(issues.id),
     );
-  const rows =
+  const rowsPromise =
     limit === undefined
       ? offset > 0
-        ? await rowsQuery.offset(offset)
-        : await rowsQuery
-      : await rowsQuery.limit(limit).offset(offset);
+        ? rowsQuery.offset(offset)
+        : rowsQuery
+      : rowsQuery.limit(limit).offset(offset);
 
-  const [{ total }] = await db
+  if (options.includeMeta === false) {
+    const rows = await rowsPromise;
+    return {
+      rows,
+      total: rows.length,
+      statusCounts: [] as Array<{ status: IssueStatus; total: number }>,
+    };
+  }
+
+  const totalPromise = db
     .select({ total: count() })
     .from(issues)
     .innerJoin(
@@ -106,7 +116,7 @@ export const getIssues = async (
     .leftJoin(users, eq(issues.createdBy, users.id))
     .where(where);
 
-  const statusCounts = await db
+  const statusCountsPromise = db
     .select({ status: issues.status, total: count() })
     .from(issues)
     .innerJoin(
@@ -117,6 +127,12 @@ export const getIssues = async (
     .where(countWhere)
     .groupBy(issues.status);
 
+  const [rows, [{ total }], statusCounts] = await Promise.all([
+    rowsPromise,
+    totalPromise,
+    statusCountsPromise,
+  ]);
+
   return { rows, total, statusCounts };
 };
 
@@ -126,50 +142,50 @@ export const getIssueById = async (
   projectId: string,
   issueId: string,
 ) => {
-  const [issue] = await db
-    .select({
-      id: issues.id,
-      projectId: issues.projectId,
-      title: issues.title,
-      type: issues.type,
-      status: issues.status,
-      priority: issues.priority,
-      deadline: issues.deadline,
-      content: issues.content,
-      reviewers: issues.reviewers,
-      createdById: issues.createdBy,
-      createdBy: users.name,
-      userAvator: users.image,
-      updatedAt: issues.updatedAt,
-      createdAt: issues.createdAt,
-    })
-    .from(issues)
-    .innerJoin(
-      projects,
-      and(eq(projects.id, issues.projectId), isNull(projects.deletedAt)),
-    )
-    .leftJoin(users, eq(users.id, issues.createdBy))
-    .where(
-      and(
-        eq(projects.orgId, orgId),
-        eq(issues.projectId, projectId),
-        eq(issues.id, issueId),
-      ),
-    )
-    .limit(1);
+  const [[issue], assignees] = await Promise.all([
+    db
+      .select({
+        id: issues.id,
+        projectId: issues.projectId,
+        title: issues.title,
+        type: issues.type,
+        status: issues.status,
+        priority: issues.priority,
+        deadline: issues.deadline,
+        content: issues.content,
+        reviewers: issues.reviewers,
+        createdById: issues.createdBy,
+        createdBy: users.name,
+        userAvator: users.image,
+        updatedAt: issues.updatedAt,
+        createdAt: issues.createdAt,
+      })
+      .from(issues)
+      .innerJoin(
+        projects,
+        and(eq(projects.id, issues.projectId), isNull(projects.deletedAt)),
+      )
+      .leftJoin(users, eq(users.id, issues.createdBy))
+      .where(
+        and(
+          eq(projects.orgId, orgId),
+          eq(issues.projectId, projectId),
+          eq(issues.id, issueId),
+        ),
+      )
+      .limit(1),
+    db
+      .select({
+        userId: issueAssignees.userId,
+        userName: users.name,
+        userAvator: users.image,
+      })
+      .from(issueAssignees)
+      .innerJoin(users, and(eq(users.id, issueAssignees.userId)))
+      .where(eq(issueAssignees.issueId, issueId)),
+  ]);
 
   if (!issue) return undefined;
-
-  // Fetch assignees for this issue (who is assigned to it).
-  const assignees = await db
-    .select({
-      userId: issueAssignees.userId,
-      userName: users.name,
-      userAvator: users.image,
-    })
-    .from(issueAssignees)
-    .innerJoin(users, and(eq(users.id, issueAssignees.userId)))
-    .where(eq(issueAssignees.issueId, issueId));
 
   return { ...issue, assignees };
 };

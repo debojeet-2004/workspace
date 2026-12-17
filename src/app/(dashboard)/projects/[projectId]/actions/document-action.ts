@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
 import {
   deleteDocumentService,
@@ -50,6 +51,9 @@ export async function uploadDocumentAction(input: {
       return failure(completion.errormessage);
     }
 
+    revalidatePath(`/projects/${input.projectId}`);
+    revalidatePath(`/projects/${input.projectId}/uploadedfiles`);
+
     return success({
       document: completion.data.document,
       task: {
@@ -81,9 +85,16 @@ export async function deleteDocumentAction(input: {
     };
   }
 
-  return await deleteDocumentService({
+  const res = await deleteDocumentService({
     orgId,
     projectId: input.projectId,
     documentId: input.documentId,
   });
+
+  if (res.success) {
+    revalidatePath(`/projects/${input.projectId}`);
+    revalidatePath(`/projects/${input.projectId}/uploadedfiles`);
+  }
+
+  return res;
 }

@@ -51,6 +51,18 @@ const issueSchema = z.object({
   deadline: z.string(),
 });
 
+export type CreatedIssuePayload = {
+  id: string;
+  title: string;
+  content?: string | null;
+  status: IssueStatus;
+  type: IssueType;
+  priority: IssuePriority;
+  deadline: string | null;
+  createdBy: string | null;
+  userAvator: string | null;
+};
+
 export function CreateIssueButton({
   className,
   label = "Create issue",
@@ -64,7 +76,7 @@ export function CreateIssueButton({
   orgId: string;
   projectId: string;
   revalidate: string;
-  onCreated?: () => Promise<void>;
+  onCreated?: (issue: CreatedIssuePayload) => void | Promise<void>;
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -133,6 +145,20 @@ export function CreateIssueButton({
         return;
       }
 
+      const createdIssue: CreatedIssuePayload = {
+        id: response.data.id,
+        title: response.data.title,
+        content: response.data.content,
+        status: response.data.status,
+        type: response.data.type,
+        priority: response.data.priority,
+        deadline: response.data.deadline
+          ? new Date(response.data.deadline).toISOString().slice(0, 10)
+          : null,
+        createdBy: response.data.createdByName,
+        userAvator: response.data.userAvator,
+      };
+
       toast.add({
         type: "success",
         title: "Issue created",
@@ -140,8 +166,12 @@ export function CreateIssueButton({
       });
       resetForm();
       setOpen(false);
-      router.refresh();
-      await onCreated?.();
+      void onCreated?.(createdIssue);
+      if (!onCreated) {
+        React.startTransition(() => {
+          router.refresh();
+        });
+      }
     } catch (error) {
       toast.add({
         type: "error",
