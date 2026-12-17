@@ -18,7 +18,15 @@ async function DashboardContent({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <Suspense fallback={null}>
+        <AppSidebar
+          user={{
+            name: loggedInUser.name ?? "",
+            email: loggedInUser.email ?? "",
+            image: loggedInUser.image ?? undefined,
+          }}
+        />
+      </Suspense>
       <SidebarInset>
         <MenuBar />
         <main className="flex-1 p-4 sm:p-6">{children}</main>

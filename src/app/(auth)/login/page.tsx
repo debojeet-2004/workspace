@@ -1,11 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Layers3, LockKeyhole } from "lucide-react";
 
 import GoogleAuthButton from "../_components/googleAuthButton";
 import LoginVisual from "../_components/login-visual";
-
-
-export const instant = false;
 
 // Only allow relative paths, so nobody can use ?next= to redirect to another site.
 function getSafeNext(next: string | string[] | undefined) {
@@ -17,13 +15,22 @@ function getSafeNext(next: string | string[] | undefined) {
   return value;
 }
 
-export default async function LoginPage({
+async function LoginAuthButton({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string | string[] }>;
 }) {
   const { next } = await searchParams;
-  const callbackURL = getSafeNext(next); return (
+  const callbackURL = getSafeNext(next);
+  return <GoogleAuthButton callbackURL={callbackURL} />;
+}
+
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  return (
     <main className="min-h-svh bg-[#0b0d0b] text-[#f4f5ef] lg:grid lg:h-svh lg:grid-cols-[43%_57%] lg:overflow-hidden">
       <section className="relative flex min-h-svh flex-col px-6 py-7 sm:px-10 lg:px-11 xl:px-16">
         <Link
@@ -52,7 +59,9 @@ export default async function LoginPage({
           </p>
 
           <div className="mt-9">
-            <GoogleAuthButton callbackURL={callbackURL} />
+            <Suspense fallback={<GoogleAuthButton callbackURL="/dashboard" />}>
+              <LoginAuthButton searchParams={searchParams} />
+            </Suspense>
           </div>
 
           <div className="mt-6 flex items-start gap-2.5 text-[11px] leading-5 text-[#777e75]">

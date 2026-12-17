@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import {
   createProject,
@@ -7,9 +8,37 @@ import {
   slugTaken,
   updateProject,
 } from "@/database/repositories/projects/repo";
+import {
+  orgProjectsTag,
+  projectListTag,
+  projectTag,
+} from "@/lib/cache-tags";
 import { failure, success, handleActionError, toSlug } from "./utility";
 import { authorize } from "./authorization";
 import { projectStatusEnum } from "@/database/schema";
+
+async function getCachedProjects(
+  orgId: string,
+  userId: string,
+  pageNumber: number,
+  limitNumber: number,
+) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(orgProjectsTag(orgId), projectListTag(orgId, userId));
+  return getProjects(orgId, userId, pageNumber, limitNumber);
+}
+
+async function getCachedProjectById(
+  projectId: string,
+  orgId: string,
+  userId: string,
+) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(projectTag(orgId, projectId));
+  return getProjectById(projectId, orgId, userId);
+}
 
 export async function getAllProjectsService(input: {
   orgId: string;
@@ -28,7 +57,7 @@ export async function getAllProjectsService(input: {
       Math.max(1, Number(input.limit ?? 10) || 10),
     );
 
-    const projects = await getProjects(
+    const projects = await getCachedProjects(
       input.orgId,
       access.data.userId,
       pageNumber,
@@ -57,7 +86,7 @@ export const getProjectbyIdService = async (input: {
     if (!access.success) {
       return failure(access.errormessage);
     }
-    const project = await getProjectById(
+    const project = await getCachedProjectById(
       input.projectId,
       input.orgId,
       access.data.userId,

@@ -14,7 +14,10 @@ import {
   unassignIssueFromMember,
   updateIssue,
 } from "../../actions/action";
-import { CreateIssueButton } from "../../components/issue/create-issue-button";
+import {
+  CreateIssueButton,
+  type CreatedIssuePayload,
+} from "../../components/issue/create-issue-button";
 import { IssueDetailsDrawer } from "./issue-details-drawer";
 import { IssueFilters } from "./issue-filters";
 import { IssuePagination } from "./issue-pagination";
@@ -102,18 +105,45 @@ function toIssueDetails(record: IssueDetailsRecord): Issue {
   };
 }
 
+export type InitialIssuesData = {
+  issues: IssueListItem[];
+  total: number;
+  statusCounts: Record<IssueStatusTab, number>;
+  canDelete: boolean;
+};
+
+function toStatusTabKey(status: IssueStatus): IssueStatusTab | null {
+  if (status === "todo") return "open";
+  if (
+    status === "in_progress" ||
+    status === "review" ||
+    status === "completed"
+  ) {
+    return status;
+  }
+  return null;
+}
+
 export function IssuesPageClient({
   orgId,
   projectId,
+  initialData,
 }: {
   orgId: string;
   projectId: string;
+  initialData?: InitialIssuesData;
 }) {
-  const [issues, setIssues] = React.useState<IssueListItem[]>([]);
-  const [canDeleteIssues, setCanDeleteIssues] = React.useState(false);
-  const [total, setTotal] = React.useState(0);
-  const [statusCounts, setStatusCounts] = React.useState(initialStatusCounts);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [issues, setIssues] = React.useState<IssueListItem[]>(
+    initialData?.issues ?? [],
+  );
+  const [canDeleteIssues, setCanDeleteIssues] = React.useState(
+    initialData?.canDelete ?? false,
+  );
+  const [total, setTotal] = React.useState(initialData?.total ?? 0);
+  const [statusCounts, setStatusCounts] = React.useState(
+    initialData?.statusCounts ?? initialStatusCounts,
+  );
+  const [isLoading, setIsLoading] = React.useState(!initialData);
   const [loadError, setLoadError] = React.useState("");
   const [statusTab, setStatusTab] = React.useState<IssueStatusTab>("all");
   const [search, setSearch] = React.useState("");
@@ -127,6 +157,7 @@ export function IssuesPageClient({
     AssignableProjectMember[]
   >([]);
   const listRequestId = React.useRef(0);
+  const skipInitialFetch = React.useRef(Boolean(initialData));
 
   const loadIssues = React.useCallback(async () => {
     const requestId = ++listRequestId.current;
@@ -218,12 +249,77 @@ export function IssuesPageClient({
   ]);
 
   React.useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
+
     const timeout = window.setTimeout(
       () => void loadIssues(),
       search.trim() ? 250 : 0,
     );
     return () => window.clearTimeout(timeout);
   }, [loadIssues, search]);
+
+  const handleIssueCreated = React.useCallback(
+    (created: CreatedIssuePayload) => {
+      const createdItem: IssueListItem = {
+        id: created.id,
+        title: created.title,
+        type: created.type,
+        status: created.status,
+        priority: created.priority,
+        deadline: created.deadline,
+        createdBy: created.createdBy?.trim() || "You",
+        userAvator: created.userAvator,
+      };
+
+      const tabKey = toStatusTabKey(createdItem.status);
+      setStatusCounts((current) => ({
+        ...current,
+        all: current.all + 1,
+        ...(tabKey ? { [tabKey]: current[tabKey] + 1 } : {}),
+      }));
+
+      const expectedStatus =
+        statusTab === "all"
+          ? undefined
+          : statusTab === "open"
+            ? "todo"
+            : statusTab;
+      const normalizedSearch = search.trim().toLowerCase();
+      const matchesFilters =
+        (!expectedStatus || createdItem.status === expectedStatus) &&
+        (type === "all" || createdItem.type === type) &&
+        (priority === "all" || createdItem.priority === priority) &&
+        (!normalizedSearch ||
+          createdItem.title.toLowerCase().includes(normalizedSearch) ||
+          createdItem.createdBy.toLowerCase().includes(normalizedSearch) ||
+          createdItem.id.toLowerCase().includes(normalizedSearch));
+
+      if (!matchesFilters) return;
+
+      setTotal((current) => current + 1);
+      if (offset === 0 && newestFirst) {
+        setIssues((current) => [createdItem, ...current].slice(0, pageSize));
+      } else if (!newestFirst && issues.length < pageSize) {
+        setIssues((current) => [...current, createdItem]);
+      } else {
+        void loadIssues();
+      }
+    },
+    [
+      issues.length,
+      loadIssues,
+      newestFirst,
+      offset,
+      pageSize,
+      priority,
+      search,
+      statusTab,
+      type,
+    ],
+  );
 
   function updateFilters<T>(setter: React.Dispatch<React.SetStateAction<T>>) {
     return (value: T) => {
@@ -330,10 +426,53 @@ export function IssuesPageClient({
         return false;
       }
 
+      const previousIssue = issues.find((item) => item.id === issueId);
       setSelectedIssue((current) =>
         current?.id === issueId ? { ...current, ...changes } : current,
       );
-      await loadIssues();
+
+      if (previousIssue && previousIssue.status !== changes.status) {
+        const prevTab = toStatusTabKey(previousIssue.status);
+        const nextTab = toStatusTabKey(changes.status);
+        setStatusCounts((current) => ({
+          ...current,
+          ...(prevTab ? { [prevTab]: Math.max(0, current[prevTab] - 1) } : {}),
+          ...(nextTab ? { [nextTab]: current[nextTab] + 1 } : {}),
+        }));
+      }
+
+      const expectedStatus =
+        statusTab === "all"
+          ? undefined
+          : statusTab === "open"
+            ? "todo"
+            : statusTab;
+      const statusStillMatches =
+        !expectedStatus || changes.status === expectedStatus;
+      const typeStillMatches = type === "all" || changes.type === type;
+      const priorityStillMatches =
+        priority === "all" || changes.priority === priority;
+
+      if (statusStillMatches && typeStillMatches && priorityStillMatches) {
+        setIssues((current) =>
+          current.map((item) =>
+            item.id === issueId
+              ? {
+                  ...item,
+                  title: changes.title,
+                  type: changes.type,
+                  status: changes.status,
+                  priority: changes.priority,
+                  deadline: changes.deadline,
+                }
+              : item,
+          ),
+        );
+      } else {
+        setIssues((current) => current.filter((item) => item.id !== issueId));
+        setTotal((current) => Math.max(0, current - 1));
+      }
+
       toast.add({
         type: "success",
         title: "Issue updated",
@@ -393,7 +532,6 @@ export function IssuesPageClient({
           };
         });
       }
-      await loadIssues();
       toast.add({
         type: "success",
         title: "Issue assigned",
@@ -443,7 +581,6 @@ export function IssuesPageClient({
             }
           : current,
       );
-      await loadIssues();
       toast.add({
         type: "success",
         title: "Member unassigned",
@@ -473,8 +610,21 @@ export function IssuesPageClient({
         return false;
       }
 
+      const deletedItem = issues.find((item) => item.id === issueId);
       setSelectedIssue((current) => (current?.id === issueId ? null : current));
-      await loadIssues();
+      setIssues((current) => current.filter((item) => item.id !== issueId));
+      setTotal((current) => Math.max(0, current - 1));
+      if (deletedItem) {
+        const tabKey = toStatusTabKey(deletedItem.status);
+        setStatusCounts((current) => ({
+          ...current,
+          all: Math.max(0, current.all - 1),
+          ...(tabKey ? { [tabKey]: Math.max(0, current[tabKey] - 1) } : {}),
+        }));
+      }
+      if (issues.length <= 1 && (total > 1 || offset > 0)) {
+        void loadIssues();
+      }
       toast.add({
         type: "success",
         title: "Issue deleted",
@@ -581,7 +731,7 @@ export function IssuesPageClient({
 
         <div className="flex items-center gap-2">
           <CreateIssueButton
-            onCreated={loadIssues}
+            onCreated={handleIssueCreated}
             orgId={orgId}
             projectId={projectId}
             revalidate="issues"

@@ -5,18 +5,23 @@ import {
   createProjectService,
   deleteProjectService,
 } from "@/services/projects";
-import { revalidatePath } from "next/cache";
+import { orgProjectsTag, projectTag } from "@/lib/cache-tags";
+import { revalidatePath, updateTag } from "next/cache";
 
 export const createProject = async (
   orgId: string,
   project: createProjectSchema,
 ) => {
-  const newproject = createProjectService({
+  const newproject = await createProjectService({
     orgId,
     project,
   });
 
-  revalidatePath("/projects");
+  if (newproject.success) {
+    updateTag(orgProjectsTag(orgId));
+    revalidatePath("/projects");
+    revalidatePath("/dashboard");
+  }
   return newproject;
 };
 
@@ -27,9 +32,10 @@ export async function deleteProjectAction(input: {
   const result = await deleteProjectService(input);
 
   if (result.success) {
-    // refresh the projects list so the deleted card disappears
+    updateTag(orgProjectsTag(input.orgId));
+    updateTag(projectTag(input.orgId, input.projectId));
     revalidatePath("/projects");
-    // add revalidatePath("/dashboard") too if the dashboard lists projects
+    revalidatePath("/dashboard");
   }
 
   return result;

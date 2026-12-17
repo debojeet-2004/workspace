@@ -1,9 +1,9 @@
+import { cache } from "react";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/database/drizzle";
 import { members, projectMembers, projects } from "@/database/schema";
 import { getCurrentUser } from "@/lib/session";
 import { failure, isUuid, success } from "./utility";
-import z from "zod";
 
 const ALL = ["project_manager", "developer", "viewer"] as const;
 const WRITERS = ["project_manager", "developer"] as const;
@@ -39,6 +39,53 @@ type OrgAction = "project.list" | "project.create";
 type ProjectAction = keyof typeof PROJECT_POLICIES;
 export type Action = OrgAction | ProjectAction;
 
+const getOrgMembership = cache(async (orgId: string, userId: string) => {
+  const [member] = await db
+    .select({ role: members.role })
+    .from(members)
+    .where(
+      and(eq(members.organizationId, orgId), eq(members.userId, userId)),
+    )
+    .limit(1);
+
+  return member ?? null;
+});
+
+const getProjectAccessRow = cache(
+  async (orgId: string, projectId: string, userId: string) => {
+    const [row] = await db
+      .select({
+        orgRole: members.role,
+        projectId: projects.id,
+        projectRole: projectMembers.role,
+        createdBy: projects.createdBy,
+      })
+      .from(members)
+      .leftJoin(
+        projects,
+        and(
+          eq(projects.id, projectId),
+          eq(projects.orgId, members.organizationId),
+          isNull(projects.deletedAt),
+        ),
+      )
+      .leftJoin(
+        projectMembers,
+        and(
+          eq(projectMembers.projectId, projects.id),
+          eq(projectMembers.userId, members.userId),
+          eq(projectMembers.orgId, members.organizationId),
+        ),
+      )
+      .where(
+        and(eq(members.organizationId, orgId), eq(members.userId, userId)),
+      )
+      .limit(1);
+
+    return row ?? null;
+  },
+);
+
 // 2. Single authorize function for every service
 export async function authorize(
   action: Action,
@@ -54,16 +101,7 @@ export async function authorize(
 
   // Org-level actions (no projectId needed)
   if (action === "project.list" || action === "project.create") {
-    const [member] = await db
-      .select({ role: members.role })
-      .from(members)
-      .where(
-        and(
-          eq(members.organizationId, params.orgId),
-          eq(members.userId, user.id),
-        ),
-      )
-      .limit(1);
+    const member = await getOrgMembership(params.orgId, user.id);
 
     if (!member) return failure("User is not a member of this organization.");
 
@@ -73,37 +111,11 @@ export async function authorize(
   // Project-level actions (1 query checks org + project + role + creator)
   if (!isUuid(params.projectId)) return failure("Invalid project ID.");
 
-  const [row] = await db
-    .select({
-      orgRole: members.role,
-      projectId: projects.id,
-      projectRole: projectMembers.role,
-      createdBy: projects.createdBy,
-    })
-    .from(members)
-    .leftJoin(
-      projects,
-      and(
-        eq(projects.id, params.projectId),
-        eq(projects.orgId, members.organizationId),
-        isNull(projects.deletedAt),
-      ),
-    )
-    .leftJoin(
-      projectMembers,
-      and(
-        eq(projectMembers.projectId, projects.id),
-        eq(projectMembers.userId, members.userId),
-        eq(projectMembers.orgId, members.organizationId),
-      ),
-    )
-    .where(
-      and(
-        eq(members.organizationId, params.orgId),
-        eq(members.userId, user.id),
-      ),
-    )
-    .limit(1);
+  const row = await getProjectAccessRow(
+    params.orgId,
+    params.projectId,
+    user.id,
+  );
 
   if (!row?.orgRole) return failure("Organization access denied.");
   if (!row?.projectId) return failure("Project not found.");

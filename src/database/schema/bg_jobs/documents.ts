@@ -1,4 +1,5 @@
 import {
+  index,
   pgTable,
   uuid,
   text,
@@ -66,5 +67,10 @@ export const documents = pgTable(
       columns: [table.projectId, table.orgId],
       foreignColumns: [projects.id, projects.orgId],
     }).onDelete("cascade"),
+    index("documents_project_org_created_idx").on(
+      table.projectId,
+      table.orgId,
+      table.createdAt,
+    ),
   ],
 );

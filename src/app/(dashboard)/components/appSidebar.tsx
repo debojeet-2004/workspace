@@ -12,7 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { useActiveOrganization, useSession } from "@/lib/auth-client";
+import { useActiveOrganization } from "@/lib/auth-client";
 import {
   Bug,
   ChevronsUpDown,
@@ -40,8 +40,16 @@ const nav_items = [
   },
 ];
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const session = useSession();
+type SidebarUser = {
+  name: string;
+  email: string;
+  image?: string;
+};
+
+export function AppSidebar({
+  user: initialUser,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & { user?: SidebarUser }) {
   const pathname = usePathname();
   const activeOrganization = useActiveOrganization();
   const organizationName = activeOrganization.data?.name?.trim();
@@ -94,10 +102,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       ]
     : [];
 
-  const user = {
-    name: session.data?.user?.name as string,
-    email: session.data?.user?.email as string,
-    image: session.data?.user?.image as string,
+  const user = initialUser ?? {
+    name: "",
+    email: "",
+    image: undefined,
   };
 
   return (

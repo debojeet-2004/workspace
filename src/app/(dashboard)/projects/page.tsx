@@ -1,14 +1,29 @@
+import { Suspense } from "react";
 import { FolderKanban } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CreateProjectButton } from "./components/create-project-button";
 import { ProjectCard } from "./components/project-card";
 import { get_projects, type projectType } from "../dashboard/action";
-import { getCurrentUser, getSession } from "@/lib/session";
+import { getSession } from "@/lib/session";
 
-export const instant = false;
+function ProjectsSkeleton() {
+  return (
+    <div className="flex w-full flex-col gap-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <Skeleton className="h-8 w-36" />
+        <Skeleton className="h-10 w-36 rounded-xl" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, idx) => (
+          <Skeleton key={idx} className="min-h-64 rounded-2xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
 
-export default async function Page() {
+async function ProjectsContent() {
   const data = await getSession();
-  const userId = (await getCurrentUser())?.id || "";
   const orgId = data?.session?.activeOrganizationId || "";
   let projects: projectType[] = [];
 
@@ -17,10 +32,9 @@ export default async function Page() {
       const response = await get_projects({ orgId });
       if (!response.success) {
         console.error(response.errormessage);
-        return;
+      } else {
+        projects = response.data;
       }
-      projects = response.data;
-      console.log("Projects page response:", response);
     } catch (error) {
       console.error("Projects page error:", error);
     }
@@ -57,5 +71,13 @@ export default async function Page() {
         </section>
       )}
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<ProjectsSkeleton />}>
+      <ProjectsContent />
+    </Suspense>
   );
 }

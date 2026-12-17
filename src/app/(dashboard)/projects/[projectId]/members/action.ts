@@ -2,7 +2,8 @@
 
 import { acceptInvitation, inviteMember } from "@/services/projectinvite";
 import { getProjectMembersService } from "@/services/projectmembers";
-import { revalidatePath } from "next/cache";
+import { orgProjectsTag, projectMembersTag } from "@/lib/cache-tags";
+import { revalidatePath, updateTag } from "next/cache";
 
 export type Member = {
   id: string;
@@ -43,7 +44,10 @@ export const acceptProjectInvitation = async (invitationId: string) => {
   const result = await acceptInvitation({ invitationId });
 
   if (result.success) {
+    updateTag(projectMembersTag(result.data.orgId, result.data.projectId));
+    updateTag(orgProjectsTag(result.data.orgId));
     revalidatePath("/dashboard");
+    revalidatePath("/projects");
     revalidatePath(`/projects/${result.data.projectId}/members`);
   }
 

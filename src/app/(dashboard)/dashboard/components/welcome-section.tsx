@@ -27,8 +27,11 @@ export function WelcomeSection({
 }) {
   const displayName = name.trim() || "there";
 
-  const displayQuote =
-    quote ?? quotes[Math.floor(Math.random() * quotes.length)];
+  const quoteIndex =
+    displayName
+      .split("")
+      .reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % quotes.length;
+  const displayQuote = quote ?? quotes[quoteIndex];
 
   return (
     <section className="relative isolate overflow-hidden rounded-2xl border border-border/70 bg-card px-5 py-5 shadow-sm sm:px-6 sm:py-6">
