@@ -42,11 +42,11 @@ export default async function ChatAssistantPage({
 
   const initialConversations: ChatConversation[] = conversationsResult.success
     ? conversationsResult.data.map((c) => ({
-        id: c.id,
-        title: c.title ?? "New chat",
-        updatedAt: c.updatedAt.toISOString(),
-        pinned: c.pinned,
-      }))
+      id: c.id,
+      title: c.title ?? "New chat",
+      updatedAt: c.updatedAt.toISOString(),
+      pinned: c.pinned,
+    }))
     : [];
 
   const initialMessages: ChatMessage[] = messagesResult?.success
@@ -62,8 +62,6 @@ export default async function ChatAssistantPage({
       "[ChatAssistantPage] Failed to fetch project description:",
       res.errormessage,
     );
-
-    notFound();
   }
   const description = res.success
     ? res.data.description || DEFAULT_PROJECT_DESCRIPTION

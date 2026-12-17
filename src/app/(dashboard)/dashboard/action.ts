@@ -1,5 +1,6 @@
 "use server";
 
+import { getMyInvitationById } from "@/services/projectinvite";
 import { getAllProjectsService } from "@/services/projects";
 
 export type projectType = {
@@ -20,4 +21,10 @@ export const get_projects = async (input: {
   limit?: string;
 }) => {
   return getAllProjectsService(input);
+};
+
+
+// Loads one invite for the dashboard dialog.
+export const getMyInvitation = async (invitationId: string) => {
+  return await getMyInvitationById({ invitationId });
 };

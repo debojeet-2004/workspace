@@ -1,6 +1,8 @@
 "use server";
 
+import { acceptInvitation, inviteMember } from "@/services/projectinvite";
 import { getProjectMembersService } from "@/services/projectmembers";
+import { revalidatePath } from "next/cache";
 
 export type Member = {
   id: string;
@@ -18,4 +20,32 @@ export const getprojectMembers = async (orgId: string, projectId: string) => {
     projectId,
   });
   return res;
+};
+
+
+export const addProjectMember = async (
+  orgId: string,
+  projectId: string,
+  email: string,
+  role: "project_manager" | "developer" | "viewer",
+) => {
+  const result = await inviteMember({ orgId, projectId, email, role });
+
+  if (result.success) {
+    revalidatePath(`/projects/${projectId}/members`);
+  }
+
+  return result;
+};
+
+
+export const acceptProjectInvitation = async (invitationId: string) => {
+  const result = await acceptInvitation({ invitationId });
+
+  if (result.success) {
+    revalidatePath("/dashboard");
+    revalidatePath(`/projects/${result.data.projectId}/members`);
+  }
+
+  return result;
 };

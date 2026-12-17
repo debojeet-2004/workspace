@@ -70,7 +70,7 @@ export function MembersPageClient({
 
   return (
     <div className="mx-auto flex w-full flex-col gap-5">
-      <MembersHeading />
+      <MembersHeading orgId={orgId} projectId={projectId}/>
 
       <MembersTabs
         activeTab={activeTab}

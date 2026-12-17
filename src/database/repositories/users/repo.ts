@@ -69,3 +69,20 @@ export const searchUsers = async (params: {
     )
     .limit(limit);
 };
+
+
+/** Get a user by email (exact match, case-insensitive). */
+export const getUserByEmail = async (email: string) => {
+  const [user] = await db
+    .select({
+      id: users.id,
+      email: users.email,
+      name: users.name,
+      image: users.image,
+    })
+    .from(users)
+    .where(eq(users.email, email.trim().toLowerCase()))
+    .limit(1);
+
+  return user;
+};

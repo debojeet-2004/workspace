@@ -1,10 +1,14 @@
 "use client";
 
-import { UserRoundPlus, UsersRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
+import { UsersRound } from "lucide-react";
+import { InviteMember } from "./invite-member";
 
-export function MembersHeading() {
+type MembersHeadingProps = {
+  orgId: string;
+  projectId: string;
+};
+
+export function MembersHeading({ orgId, projectId }: MembersHeadingProps) {
   return (
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div className="flex items-start gap-5 ">
@@ -24,21 +28,7 @@ export function MembersHeading() {
         </div>
       </div>
 
-      <Button
-        className="h-10 self-start rounded-xl px-4 shadow-sm sm:self-auto"
-        onClick={() =>
-          toast.add({
-            type: "info",
-            title: "Invites are coming soon",
-            description:
-              "Member invitations will be available in a future update.",
-          })
-        }
-        size="sm"
-      >
-        <UserRoundPlus className="size-4" />
-        Invite member
-      </Button>
+      <InviteMember orgId={orgId} projectId={projectId} />
     </header>
   );
 }

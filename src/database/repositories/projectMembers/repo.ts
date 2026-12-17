@@ -73,19 +73,29 @@ export const getProjectCreator = async (projectId: string) => {
   return project?.createdBy;
 };
 
-export const addProjectMember = async (params: {
-  orgId: string;
-  projectId: string;
-  userId: string;
-  role: (typeof projectMemberRoleEnum.enumValues)[number];
-}) => {
-  const [member] = await db
+type DbClient =
+  | typeof db
+  | Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export const addProjectMember = async (
+  params: {
+    orgId: string;
+    projectId: string;
+    userId: string;
+    role: (typeof projectMemberRoleEnum.enumValues)[number];
+  },
+  tx: DbClient = db,
+) => {
+  const [member] = await tx
     .insert(projectMembers)
     .values({
       orgId: params.orgId,
       projectId: params.projectId,
       userId: params.userId,
       role: params.role,
+    })
+    .onConflictDoNothing({
+      target: [projectMembers.projectId, projectMembers.userId],
     })
     .returning();
 

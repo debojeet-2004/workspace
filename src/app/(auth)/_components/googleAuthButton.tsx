@@ -4,14 +4,20 @@ import { FcGoogle } from "react-icons/fc";
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/lib/auth-client";
 
-export default function GoogleAuthButton() {
+type GoogleAuthButtonProps = {
+  callbackURL?: string;
+};
+
+export default function GoogleAuthButton({
+  callbackURL = "/dashboard",
+}: GoogleAuthButtonProps) {
   return (
     <Button
       type="button"
       onClick={() =>
         signIn.social({
           provider: "google",
-          callbackURL: `/dashboard`,
+          callbackURL,
         })
       }
       variant="outline"

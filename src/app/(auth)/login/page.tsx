@@ -4,8 +4,26 @@ import { Layers3, LockKeyhole } from "lucide-react";
 import GoogleAuthButton from "../_components/googleAuthButton";
 import LoginVisual from "../_components/login-visual";
 
-export default function LoginPage() {
-  return (
+
+export const instant = false;
+
+// Only allow relative paths, so nobody can use ?next= to redirect to another site.
+function getSafeNext(next: string | string[] | undefined) {
+  const value = Array.isArray(next) ? next[0] : next;
+  if (!value) return "/dashboard";
+  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+    return "/dashboard";
+  }
+  return value;
+}
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next } = await searchParams;
+  const callbackURL = getSafeNext(next); return (
     <main className="min-h-svh bg-[#0b0d0b] text-[#f4f5ef] lg:grid lg:h-svh lg:grid-cols-[43%_57%] lg:overflow-hidden">
       <section className="relative flex min-h-svh flex-col px-6 py-7 sm:px-10 lg:px-11 xl:px-16">
         <Link
@@ -34,7 +52,7 @@ export default function LoginPage() {
           </p>
 
           <div className="mt-9">
-            <GoogleAuthButton />
+            <GoogleAuthButton callbackURL={callbackURL} />
           </div>
 
           <div className="mt-6 flex items-start gap-2.5 text-[11px] leading-5 text-[#777e75]">
