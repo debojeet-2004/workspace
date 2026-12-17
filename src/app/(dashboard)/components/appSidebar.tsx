@@ -33,11 +33,11 @@ const nav_items = [
     url: `/projects`,
     icon: FileText,
   },
-  {
-    title: "Settings",
-    url: `/settings`,
-    icon: Settings2,
-  },
+  // {
+  //   title: "Settings",
+  //   url: `/settings`,
+  //   icon: Settings2,
+  // },
 ];
 
 type SidebarUser = {

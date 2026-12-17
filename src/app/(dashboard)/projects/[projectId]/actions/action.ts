@@ -5,6 +5,7 @@ import {
   deleteIssueService,
   getAllIssuesService,
   getIssueByIdService,
+  getIssueDrawerDataService,
   IssueServiceInput,
   unAssignIssueService,
   updateIssueService,
@@ -106,6 +107,25 @@ export const getIssueById = async ({
   issueId: string;
 }) => {
   return await getIssueByIdService({ orgId, projectId, issueId });
+};
+
+export const getIssueDrawerData = async ({
+  orgId,
+  projectId,
+  issueId,
+  includeMembers = false,
+}: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+  includeMembers?: boolean;
+}) => {
+  return await getIssueDrawerDataService({
+    orgId,
+    projectId,
+    issueId,
+    includeMembers,
+  });
 };
 
 export const updateIssue = async ({

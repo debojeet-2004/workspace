@@ -106,16 +106,6 @@ export const getIssues = async (
     };
   }
 
-  const totalPromise = db
-    .select({ total: count() })
-    .from(issues)
-    .innerJoin(
-      projects,
-      and(eq(projects.id, issues.projectId), isNull(projects.deletedAt)),
-    )
-    .leftJoin(users, eq(issues.createdBy, users.id))
-    .where(where);
-
   const statusCountsPromise = db
     .select({ status: issues.status, total: count() })
     .from(issues)
@@ -127,11 +117,14 @@ export const getIssues = async (
     .where(countWhere)
     .groupBy(issues.status);
 
-  const [rows, [{ total }], statusCounts] = await Promise.all([
+  const [rows, statusCounts] = await Promise.all([
     rowsPromise,
-    totalPromise,
     statusCountsPromise,
   ]);
+
+  const total = options.status
+    ? (statusCounts.find((item) => item.status === options.status)?.total ?? 0)
+    : statusCounts.reduce((sum, item) => sum + item.total, 0);
 
   return { rows, total, statusCounts };
 };

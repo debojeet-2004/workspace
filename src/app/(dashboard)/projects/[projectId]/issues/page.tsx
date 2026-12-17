@@ -25,6 +25,9 @@ function IssuesPageSkeleton() {
   );
 }
 
+const CLIENT_FILTER_LIMIT = 500;
+const INITIAL_PAGE_SIZE = 6;
+
 async function IssuesPageContent({
   params,
 }: {
@@ -41,7 +44,7 @@ async function IssuesPageContent({
     orgId,
     projectId,
     offset: 0,
-    limit: 6,
+    limit: CLIENT_FILTER_LIMIT,
     newestFirst: true,
   });
 
@@ -65,12 +68,16 @@ async function IssuesPageContent({
       completed: perStatus.completed,
     };
 
+    const mappedRows = response.data.map((row) => ({
+      ...row,
+      createdBy: row.createdBy ?? "Unknown user",
+      deadline: row.deadline?.slice(0, 10) ?? null,
+    }));
+    const isCompleteList = response.meta.total <= CLIENT_FILTER_LIMIT;
+
     initialData = {
-      issues: response.data.map((row) => ({
-        ...row,
-        createdBy: row.createdBy ?? "Unknown user",
-        deadline: row.deadline?.slice(0, 10) ?? null,
-      })),
+      issues: mappedRows.slice(0, INITIAL_PAGE_SIZE),
+      allIssues: isCompleteList ? mappedRows : undefined,
       total: response.meta.total,
       statusCounts,
       canDelete: response.meta.canDelete,
