@@ -8,9 +8,8 @@ import {
   assignIssueToMember,
   deleteIssue,
   getAllIssues,
-  getAssignableProjectMembers,
-  getIssueById,
   getIssueComments,
+  getIssueDrawerData,
   unassignIssueFromMember,
   updateIssue,
 } from "../../actions/action";
@@ -107,6 +106,14 @@ function toIssueDetails(record: IssueDetailsRecord): Issue {
 
 export type InitialIssuesData = {
   issues: IssueListItem[];
+  allIssues?: IssueListItem[];
+  total: number;
+  statusCounts: Record<IssueStatusTab, number>;
+  canDelete: boolean;
+};
+
+type CachedIssueListResult = {
+  issues: IssueListItem[];
   total: number;
   statusCounts: Record<IssueStatusTab, number>;
   canDelete: boolean;
@@ -133,6 +140,9 @@ export function IssuesPageClient({
   projectId: string;
   initialData?: InitialIssuesData;
 }) {
+  const [allIssues, setAllIssues] = React.useState<IssueListItem[] | null>(
+    initialData?.allIssues ?? null,
+  );
   const [issues, setIssues] = React.useState<IssueListItem[]>(
     initialData?.issues ?? [],
   );
@@ -153,13 +163,86 @@ export function IssuesPageClient({
   const [offset, setOffset] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(6);
   const [selectedIssue, setSelectedIssue] = React.useState<Issue | null>(null);
+  const [isDrawerLoading, setIsDrawerLoading] = React.useState(false);
   const [assignableMembers, setAssignableMembers] = React.useState<
     AssignableProjectMember[]
   >([]);
   const listRequestId = React.useRef(0);
+  const drawerRequestId = React.useRef(0);
   const skipInitialFetch = React.useRef(Boolean(initialData));
+  const listCacheRef = React.useRef<Map<string, CachedIssueListResult>>(
+    new Map(),
+  );
+  const issueDetailsCacheRef = React.useRef<Map<string, Issue>>(new Map());
+  const membersLoadedRef = React.useRef(false);
+
+  const isClientFiltered = allIssues !== null;
+
+  const clientView = React.useMemo(() => {
+    if (!allIssues) return null;
+
+    const normalizedSearch = search.trim().toLowerCase();
+    const baseFiltered = allIssues.filter((item) => {
+      if (type !== "all" && item.type !== type) return false;
+      if (priority !== "all" && item.priority !== priority) return false;
+      if (!normalizedSearch) return true;
+      return (
+        item.title.toLowerCase().includes(normalizedSearch) ||
+        item.createdBy.toLowerCase().includes(normalizedSearch) ||
+        item.id.toLowerCase().includes(normalizedSearch)
+      );
+    });
+
+    const counts: Record<IssueStatusTab, number> = {
+      all: baseFiltered.length,
+      open: 0,
+      in_progress: 0,
+      review: 0,
+      completed: 0,
+    };
+    for (const item of baseFiltered) {
+      const tabKey = toStatusTabKey(item.status);
+      if (tabKey) counts[tabKey] += 1;
+    }
+
+    const expectedStatus =
+      statusTab === "all"
+        ? undefined
+        : statusTab === "open"
+          ? "todo"
+          : statusTab;
+    const statusFiltered = expectedStatus
+      ? baseFiltered.filter((item) => item.status === expectedStatus)
+      : baseFiltered;
+
+    const ordered = newestFirst
+      ? statusFiltered
+      : [...statusFiltered].reverse();
+    const computedTotal = ordered.length;
+    const computedPageCount = Math.max(1, Math.ceil(computedTotal / pageSize));
+    const safeOffset = Math.min(offset, (computedPageCount - 1) * pageSize);
+
+    return {
+      issues: ordered.slice(safeOffset, safeOffset + pageSize),
+      total: computedTotal,
+      statusCounts: counts,
+      offset: safeOffset,
+    };
+  }, [allIssues, newestFirst, offset, pageSize, priority, search, statusTab, type]);
 
   const loadIssues = React.useCallback(async () => {
+    const cacheKey = `${statusTab}|${type}|${priority}|${search.trim()}|${newestFirst}|${offset}|${pageSize}`;
+    const cached = listCacheRef.current.get(cacheKey);
+    if (cached) {
+      setIssues(cached.issues);
+      setTotal(cached.total);
+      setStatusCounts(cached.statusCounts);
+      setCanDeleteIssues(cached.canDelete);
+      setIsLoading(false);
+      setLoadError("");
+      return;
+    }
+
     const requestId = ++listRequestId.current;
     setIsLoading(true);
     setLoadError("");
@@ -198,16 +281,11 @@ export function IssuesPageClient({
         setLoadError("The issue list response was incomplete.");
         return;
       }
-      setIssues(
-        response.data.map((row) => ({
-          ...row,
-          createdBy: row.createdBy ?? "Unknown user",
-          deadline: row.deadline?.slice(0, 10) ?? null,
-        })),
-      );
-      setTotal(issueTotal);
-      setCanDeleteIssues(canDelete);
-
+      const mappedIssues = response.data.map((row) => ({
+        ...row,
+        createdBy: row.createdBy ?? "Unknown user",
+        deadline: row.deadline?.slice(0, 10) ?? null,
+      }));
       const perStatus: Record<IssueStatus, number> = {
         cancled: 0,
         todo: 0,
@@ -218,13 +296,25 @@ export function IssuesPageClient({
       for (const count of counts) {
         perStatus[count.status] = count.total;
       }
-      setStatusCounts({
+      const computedCounts = {
         all: Object.values(perStatus).reduce((sum, count) => sum + count, 0),
         open: perStatus.todo,
         in_progress: perStatus.in_progress,
         review: perStatus.review,
         completed: perStatus.completed,
+      };
+
+      listCacheRef.current.set(cacheKey, {
+        issues: mappedIssues,
+        total: issueTotal,
+        statusCounts: computedCounts,
+        canDelete,
       });
+
+      setIssues(mappedIssues);
+      setTotal(issueTotal);
+      setCanDeleteIssues(canDelete);
+      setStatusCounts(computedCounts);
 
       const lastOffset =
         Math.max(Math.ceil(issueTotal / pageSize) - 1, 0) * pageSize;
@@ -249,6 +339,7 @@ export function IssuesPageClient({
   ]);
 
   React.useEffect(() => {
+    if (isClientFiltered) return;
     if (skipInitialFetch.current) {
       skipInitialFetch.current = false;
       return;
@@ -259,7 +350,7 @@ export function IssuesPageClient({
       search.trim() ? 250 : 0,
     );
     return () => window.clearTimeout(timeout);
-  }, [loadIssues, search]);
+  }, [isClientFiltered, loadIssues, search]);
 
   const handleIssueCreated = React.useCallback(
     (created: CreatedIssuePayload) => {
@@ -273,6 +364,15 @@ export function IssuesPageClient({
         createdBy: created.createdBy?.trim() || "You",
         userAvator: created.userAvator,
       };
+
+      listCacheRef.current.clear();
+
+      if (allIssues !== null) {
+        setAllIssues((current) =>
+          current ? [createdItem, ...current] : [createdItem],
+        );
+        return;
+      }
 
       const tabKey = toStatusTabKey(createdItem.status);
       setStatusCounts((current) => ({
@@ -309,6 +409,7 @@ export function IssuesPageClient({
       }
     },
     [
+      allIssues,
       issues.length,
       loadIssues,
       newestFirst,
@@ -329,13 +430,44 @@ export function IssuesPageClient({
   }
 
   async function handleOpenIssue(issue: IssueListItem) {
+    const requestId = ++drawerRequestId.current;
+    const cachedIssue = issueDetailsCacheRef.current.get(issue.id);
+
+    if (cachedIssue) {
+      setSelectedIssue(cachedIssue);
+      setIsDrawerLoading(false);
+    } else {
+      setSelectedIssue({
+        id: issue.id,
+        title: issue.title,
+        description: "",
+        type: issue.type,
+        status: issue.status,
+        priority: issue.priority,
+        deadline: issue.deadline,
+        createdAt: "",
+        assignees: [],
+        createdBy: getPerson(issue.createdBy, issue.userAvator),
+        comments: [],
+      });
+      setIsDrawerLoading(true);
+    }
+
     try {
-      const response = await getIssueById({
+      const response = await getIssueDrawerData({
         orgId,
         projectId,
         issueId: issue.id,
+        includeMembers: !membersLoadedRef.current,
       });
+
+      if (requestId !== drawerRequestId.current) return;
+
       if (!response.success) {
+        if (!cachedIssue) {
+          setSelectedIssue(null);
+          setIsDrawerLoading(false);
+        }
         toast.add({
           type: "error",
           title: "Could not load issue",
@@ -343,48 +475,31 @@ export function IssuesPageClient({
         });
         return;
       }
-      const details = toIssueDetails(response.data);
-      const [commentsResponse, membersResponse] = await Promise.all([
-        details.canComment
-          ? getIssueComments({ orgId, projectId, issueId: issue.id })
-          : Promise.resolve(null),
-        details.canAssign
-          ? getAssignableProjectMembers({ orgId, projectId })
-          : Promise.resolve(null),
-      ]);
 
-      const comments =
-        commentsResponse?.success === true
-          ? commentsResponse.data.map((comment) => ({
-              id: comment.id,
-              body: comment.content,
-              createdAt: comment.createdAt.toISOString(),
-              author: getPerson(comment.userName, comment.userImage),
-            }))
-          : [];
-      if (commentsResponse && !commentsResponse.success) {
-        toast.add({
-          type: "error",
-          title: "Could not load comments",
-          description: commentsResponse.errormessage,
-        });
+      const details = toIssueDetails(response.data.issue);
+      const comments = response.data.comments.map((comment) => ({
+        id: comment.id,
+        body: comment.content,
+        createdAt: comment.createdAt.toISOString(),
+        author: getPerson(comment.userName, comment.userImage),
+      }));
+
+      if (response.data.assignableMembers) {
+        setAssignableMembers(response.data.assignableMembers);
+        membersLoadedRef.current = true;
       }
 
-      if (membersResponse?.success) {
-        setAssignableMembers(membersResponse.data);
-      } else {
-        setAssignableMembers([]);
-        if (membersResponse) {
-          toast.add({
-            type: "error",
-            title: "Could not load project members",
-            description: membersResponse.errormessage,
-          });
-        }
-      }
-      setSelectedIssue({ ...details, comments });
+      const fullIssue: Issue = { ...details, comments };
+      issueDetailsCacheRef.current.set(issue.id, fullIssue);
+      setSelectedIssue(fullIssue);
+      setIsDrawerLoading(false);
     } catch (error) {
+      if (requestId !== drawerRequestId.current) return;
       console.error("Could not load issue details:", error);
+      if (!cachedIssue) {
+        setSelectedIssue(null);
+        setIsDrawerLoading(false);
+      }
       toast.add({
         type: "error",
         title: "Could not load issue",
@@ -426,51 +541,76 @@ export function IssuesPageClient({
         return false;
       }
 
-      const previousIssue = issues.find((item) => item.id === issueId);
+      listCacheRef.current.clear();
+
+      const cachedDetail = issueDetailsCacheRef.current.get(issueId);
+      if (cachedDetail) {
+        issueDetailsCacheRef.current.set(issueId, { ...cachedDetail, ...changes });
+      }
       setSelectedIssue((current) =>
         current?.id === issueId ? { ...current, ...changes } : current,
       );
 
-      if (previousIssue && previousIssue.status !== changes.status) {
-        const prevTab = toStatusTabKey(previousIssue.status);
-        const nextTab = toStatusTabKey(changes.status);
-        setStatusCounts((current) => ({
-          ...current,
-          ...(prevTab ? { [prevTab]: Math.max(0, current[prevTab] - 1) } : {}),
-          ...(nextTab ? { [nextTab]: current[nextTab] + 1 } : {}),
-        }));
-      }
-
-      const expectedStatus =
-        statusTab === "all"
-          ? undefined
-          : statusTab === "open"
-            ? "todo"
-            : statusTab;
-      const statusStillMatches =
-        !expectedStatus || changes.status === expectedStatus;
-      const typeStillMatches = type === "all" || changes.type === type;
-      const priorityStillMatches =
-        priority === "all" || changes.priority === priority;
-
-      if (statusStillMatches && typeStillMatches && priorityStillMatches) {
-        setIssues((current) =>
-          current.map((item) =>
-            item.id === issueId
-              ? {
-                  ...item,
-                  title: changes.title,
-                  type: changes.type,
-                  status: changes.status,
-                  priority: changes.priority,
-                  deadline: changes.deadline,
-                }
-              : item,
-          ),
+      if (allIssues !== null) {
+        setAllIssues((current) =>
+          current
+            ? current.map((item) =>
+                item.id === issueId
+                  ? {
+                      ...item,
+                      title: changes.title,
+                      type: changes.type,
+                      status: changes.status,
+                      priority: changes.priority,
+                      deadline: changes.deadline,
+                    }
+                  : item,
+              )
+            : null,
         );
       } else {
-        setIssues((current) => current.filter((item) => item.id !== issueId));
-        setTotal((current) => Math.max(0, current - 1));
+        const previousIssue = issues.find((item) => item.id === issueId);
+        if (previousIssue && previousIssue.status !== changes.status) {
+          const prevTab = toStatusTabKey(previousIssue.status);
+          const nextTab = toStatusTabKey(changes.status);
+          setStatusCounts((current) => ({
+            ...current,
+            ...(prevTab ? { [prevTab]: Math.max(0, current[prevTab] - 1) } : {}),
+            ...(nextTab ? { [nextTab]: current[nextTab] + 1 } : {}),
+          }));
+        }
+
+        const expectedStatus =
+          statusTab === "all"
+            ? undefined
+            : statusTab === "open"
+              ? "todo"
+              : statusTab;
+        const statusStillMatches =
+          !expectedStatus || changes.status === expectedStatus;
+        const typeStillMatches = type === "all" || changes.type === type;
+        const priorityStillMatches =
+          priority === "all" || changes.priority === priority;
+
+        if (statusStillMatches && typeStillMatches && priorityStillMatches) {
+          setIssues((current) =>
+            current.map((item) =>
+              item.id === issueId
+                ? {
+                    ...item,
+                    title: changes.title,
+                    type: changes.type,
+                    status: changes.status,
+                    priority: changes.priority,
+                    deadline: changes.deadline,
+                  }
+                : item,
+            ),
+          );
+        } else {
+          setIssues((current) => current.filter((item) => item.id !== issueId));
+          setTotal((current) => Math.max(0, current - 1));
+        }
       }
 
       toast.add({
@@ -514,23 +654,25 @@ export function IssuesPageClient({
         (candidate) => candidate.userId === assigneeId,
       );
       if (member) {
-        setSelectedIssue((current) => {
-          if (!current || current.id !== issueId) return current;
-          if (
-            current.assignees.some(
-              (assignee) => assignee.userId === member.userId,
-            )
-          ) {
-            return current;
-          }
-          return {
-            ...current,
-            assignees: [
-              ...current.assignees,
-              getPerson(member.userName, member.userImage, member.userId),
-            ],
-          };
-        });
+        const person = getPerson(
+          member.userName,
+          member.userImage,
+          member.userId,
+        );
+        const appendAssignee = (target: Issue): Issue =>
+          target.assignees.some(
+            (assignee) => assignee.userId === member.userId,
+          )
+            ? target
+            : { ...target, assignees: [...target.assignees, person] };
+
+        const cachedDetail = issueDetailsCacheRef.current.get(issueId);
+        if (cachedDetail) {
+          issueDetailsCacheRef.current.set(issueId, appendAssignee(cachedDetail));
+        }
+        setSelectedIssue((current) =>
+          current && current.id === issueId ? appendAssignee(current) : current,
+        );
       }
       toast.add({
         type: "success",
@@ -571,15 +713,18 @@ export function IssuesPageClient({
         return false;
       }
 
+      const removeAssignee = (target: Issue): Issue => ({
+        ...target,
+        assignees: target.assignees.filter(
+          (assignee) => assignee.userId !== assigneeId,
+        ),
+      });
+      const cachedDetail = issueDetailsCacheRef.current.get(issueId);
+      if (cachedDetail) {
+        issueDetailsCacheRef.current.set(issueId, removeAssignee(cachedDetail));
+      }
       setSelectedIssue((current) =>
-        current?.id === issueId
-          ? {
-              ...current,
-              assignees: current.assignees.filter(
-                (assignee) => assignee.userId !== assigneeId,
-              ),
-            }
-          : current,
+        current?.id === issueId ? removeAssignee(current) : current,
       );
       toast.add({
         type: "success",
@@ -610,20 +755,29 @@ export function IssuesPageClient({
         return false;
       }
 
-      const deletedItem = issues.find((item) => item.id === issueId);
+      listCacheRef.current.clear();
+      issueDetailsCacheRef.current.delete(issueId);
       setSelectedIssue((current) => (current?.id === issueId ? null : current));
-      setIssues((current) => current.filter((item) => item.id !== issueId));
-      setTotal((current) => Math.max(0, current - 1));
-      if (deletedItem) {
-        const tabKey = toStatusTabKey(deletedItem.status);
-        setStatusCounts((current) => ({
-          ...current,
-          all: Math.max(0, current.all - 1),
-          ...(tabKey ? { [tabKey]: Math.max(0, current[tabKey] - 1) } : {}),
-        }));
-      }
-      if (issues.length <= 1 && (total > 1 || offset > 0)) {
-        void loadIssues();
+
+      if (allIssues !== null) {
+        setAllIssues((current) =>
+          current ? current.filter((item) => item.id !== issueId) : null,
+        );
+      } else {
+        const deletedItem = issues.find((item) => item.id === issueId);
+        setIssues((current) => current.filter((item) => item.id !== issueId));
+        setTotal((current) => Math.max(0, current - 1));
+        if (deletedItem) {
+          const tabKey = toStatusTabKey(deletedItem.status);
+          setStatusCounts((current) => ({
+            ...current,
+            all: Math.max(0, current.all - 1),
+            ...(tabKey ? { [tabKey]: Math.max(0, current[tabKey] - 1) } : {}),
+          }));
+        }
+        if (issues.length <= 1 && (total > 1 || offset > 0)) {
+          void loadIssues();
+        }
       }
       toast.add({
         type: "success",
@@ -678,6 +832,10 @@ export function IssuesPageClient({
             author: getPerson(comment.userName, comment.userImage),
           }),
         );
+        const cachedDetail = issueDetailsCacheRef.current.get(issueId);
+        if (cachedDetail) {
+          issueDetailsCacheRef.current.set(issueId, { ...cachedDetail, comments });
+        }
         setSelectedIssue((current) =>
           current?.id === issueId ? { ...current, comments } : current,
         );
@@ -702,13 +860,19 @@ export function IssuesPageClient({
     }
   }
 
-  const pageCount = Math.max(1, Math.ceil(total / pageSize));
-  const currentOffset = Math.min(offset, (pageCount - 1) * pageSize);
+  const activeIssues = clientView ? clientView.issues : issues;
+  const activeTotal = clientView ? clientView.total : total;
+  const activeStatusCounts = clientView ? clientView.statusCounts : statusCounts;
+  const activeLoading = clientView ? false : isLoading;
+  const pageCount = Math.max(1, Math.ceil(activeTotal / pageSize));
+  const currentOffset = clientView
+    ? clientView.offset
+    : Math.min(offset, (pageCount - 1) * pageSize);
 
   return (
     <section
       aria-label={`Issues for project ${projectId}`}
-      aria-busy={isLoading}
+      aria-busy={activeLoading}
       className="mx-auto flex w-full flex-col gap-6"
     >
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -752,7 +916,7 @@ export function IssuesPageClient({
         <div className="overflow-x-auto px-4 pt-1 sm:px-5">
           <IssueStatusTabs
             activeTab={statusTab}
-            counts={statusCounts}
+            counts={activeStatusCounts}
             onChange={updateFilters(setStatusTab)}
           />
         </div>
@@ -772,8 +936,8 @@ export function IssuesPageClient({
 
         <IssueTable
           canDelete={canDeleteIssues}
-          issues={issues}
-          loading={isLoading}
+          issues={activeIssues}
+          loading={activeLoading}
           onDeleteIssue={handleDeleteIssue}
           onOpenIssue={(issue) => void handleOpenIssue(issue)}
         />
@@ -785,7 +949,7 @@ export function IssuesPageClient({
             setOffset(0);
           }}
           pageSize={pageSize}
-          total={total}
+          total={activeTotal}
         />
       </section>
 
@@ -798,10 +962,15 @@ export function IssuesPageClient({
           assignableMembers={assignableMembers}
           issue={selectedIssue}
           key={selectedIssue.id}
+          loadingDetails={isDrawerLoading}
           onAddComment={handleAddComment}
           onAssignMember={handleAssignMember}
           onOpenChange={(open) => {
-            if (!open) setSelectedIssue(null);
+            if (!open) {
+              drawerRequestId.current += 1;
+              setSelectedIssue(null);
+              setIsDrawerLoading(false);
+            }
           }}
           onUnassignMember={handleUnassignMember}
           onSave={handleSaveIssue}

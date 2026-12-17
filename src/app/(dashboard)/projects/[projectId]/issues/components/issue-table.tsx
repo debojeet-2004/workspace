@@ -245,7 +245,12 @@ export function IssueTable({
 
   return (
     <>
-      <div className="overflow-x-auto border-y border-border/70">
+      <div
+        aria-busy={loading}
+        className={`overflow-x-auto border-y border-border/70 transition-opacity duration-150 ${
+          loading ? "pointer-events-none opacity-60" : ""
+        }`}
+      >
         <table className="w-full min-w-[980px] border-collapse text-left">
           <thead>
             <tr className="bg-muted/35 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">

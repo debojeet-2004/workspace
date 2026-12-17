@@ -14,7 +14,10 @@ import { authorize } from "./authorization";
 import { failure, handleActionError, isUuid, success } from "./utility";
 import { z } from "zod";
 
-async function getCachedProjectMembers(orgId: string, projectId: string) {
+export async function getCachedProjectMembers(
+  orgId: string,
+  projectId: string,
+) {
   "use cache";
   cacheLife("minutes");
   cacheTag(projectMembersTag(orgId, projectId));

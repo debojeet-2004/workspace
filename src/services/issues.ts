@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import z from "zod";
+import { getIssueComments } from "@/database/repositories/issueComments/repo";
 import {
   assignIssue,
   createIssue,
@@ -11,6 +12,7 @@ import {
   updateIssue,
   type IssueListOptions,
 } from "@/database/repositories/issues/repo";
+import { getCachedProjectMembers } from "./projectmembers";
 import { projectIssuesTag } from "@/lib/cache-tags";
 import { getCurrentUser } from "@/lib/session";
 import { failure, handleActionError, success, isUuid } from "./utility";
@@ -74,7 +76,7 @@ export async function getAllIssuesService(
       {
         offset: input.offset,
         limit:
-          input.limit === undefined ? undefined : Math.min(input.limit, 100),
+          input.limit === undefined ? undefined : Math.min(input.limit, 500),
         status: input.status,
         type: input.type,
         priority: input.priority,
@@ -350,6 +352,71 @@ export const getIssueByIdService = async (input: {
       "getIssueById",
       error,
       "Unable to get the  issue. Please try again.",
+    );
+  }
+};
+
+export const getIssueDrawerDataService = async (input: {
+  orgId: string;
+  projectId: string;
+  issueId: string;
+  includeMembers?: boolean;
+}) => {
+  try {
+    if (!isUuid(input.issueId)) {
+      return failure("Invalid issue ID.");
+    }
+
+    const access = await authorize("issue.read", {
+      orgId: input.orgId,
+      projectId: input.projectId,
+    });
+    if (!access.success) {
+      return failure(access.errormessage);
+    }
+
+    const projectRole = "role" in access.data ? access.data.role : null;
+    const canComment =
+      projectRole === "developer" || projectRole === "project_manager";
+
+    const [issue, comments, members] = await Promise.all([
+      getIssueById(input.orgId, input.projectId, input.issueId),
+      canComment ? getIssueComments(input.issueId) : Promise.resolve([]),
+      input.includeMembers && canComment
+        ? getCachedProjectMembers(input.orgId, input.projectId)
+        : Promise.resolve(null),
+    ]);
+
+    if (!issue) return failure("Issue Not Found");
+
+    const { createdById, ...issueDetails } = issue;
+    const canAssign = createdById === access.data.userId && canComment;
+
+    const assignableMembers = members
+      ? members.filter(
+          (
+            member,
+          ): member is typeof member & {
+            role: "developer" | "project_manager";
+          } =>
+            member.role === "developer" || member.role === "project_manager",
+        )
+      : null;
+
+    return success({
+      issue: {
+        ...issueDetails,
+        canAssign,
+        canComment,
+      },
+      comments,
+      assignableMembers,
+    });
+  } catch (error) {
+    return handleActionError(
+      "getIssueDrawerDataService",
+      error,
+      "Unable to load issue details. Please try again.",
     );
   }
 };

@@ -29,6 +29,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -97,7 +98,142 @@ function CommentItem({ comment }: { comment: IssueComment }) {
   );
 }
 
+function IssueDetailsDrawerSkeleton() {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-10" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+          </div>
+          <div className="space-y-1.5">
+            <Skeleton className="h-3.5 w-20" />
+            <Skeleton className="h-28 w-full rounded-xl" />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="space-y-1.5">
+                <Skeleton className="h-3.5 w-16" />
+                <Skeleton className="h-9 w-full rounded-xl" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-3 rounded-xl border border-border/70 bg-muted/20 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-1.5">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-3 w-48" />
+            </div>
+            <Skeleton className="h-8 w-28 rounded-lg" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Skeleton className="h-11 w-44 rounded-lg" />
+            <Skeleton className="h-11 w-44 rounded-lg" />
+          </div>
+        </div>
+
+        <div className="grid gap-4 rounded-xl border border-border/70 bg-muted/20 p-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Skeleton className="h-3.5 w-20" />
+            <div className="flex items-center gap-2.5">
+              <Skeleton className="size-7 rounded-full" />
+              <Skeleton className="h-4 w-28" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-3.5 w-16" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-between border-b border-border/70 pb-3">
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-4 w-6 rounded-full" />
+          </div>
+          {Array.from({ length: 2 }).map((_, index) => (
+            <div key={index} className="flex gap-3">
+              <Skeleton className="size-7 shrink-0 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-4 w-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <DrawerFooter className="mt-0 flex-row justify-end border-t border-border/70 bg-background px-6 py-4">
+        <Skeleton className="h-9 w-20 rounded-xl" />
+        <Skeleton className="h-9 w-28 rounded-xl" />
+      </DrawerFooter>
+    </div>
+  );
+}
+
 export function IssueDetailsDrawer({
+  issue,
+  assignableMembers,
+  loadingDetails = false,
+  onOpenChange,
+  onSave,
+  onAddComment,
+  onAssignMember,
+  onUnassignMember,
+}: {
+  issue: Issue;
+  assignableMembers: AssignableProjectMember[];
+  loadingDetails?: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSave: (issueId: string, changes: IssueChanges) => Promise<boolean>;
+  onAddComment: (issueId: string, content: string) => Promise<boolean>;
+  onAssignMember: (issueId: string, assigneeId: string) => Promise<boolean>;
+  onUnassignMember: (issueId: string, assigneeId: string) => Promise<boolean>;
+}) {
+  return (
+    <Drawer onOpenChange={onOpenChange} open swipeDirection="right">
+      <DrawerContent className="min-w-2xl rounded-none border-l border-border p-0">
+        <DrawerHeader className="border-b border-border/70 px-6 py-5 text-left">
+          <div className="mb-2 flex items-center gap-2">
+            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              Project issue 💠
+            </span>
+            <span className="font-mono text-[11px] font-medium text-muted-foreground">
+              {issue.id}
+            </span>
+            <span className="size-1 rounded-full bg-border" />
+          </div>
+          <DrawerTitle className="pr-10 text-lg font-semibold tracking-tight">
+            {issue.title}
+          </DrawerTitle>
+          <DrawerDescription className="sr-only">
+            View and edit the details, assignees, and comments for {issue.id}.
+          </DrawerDescription>
+        </DrawerHeader>
+
+        {loadingDetails ? (
+          <IssueDetailsDrawerSkeleton />
+        ) : (
+          <IssueDetailsDrawerBody
+            key={issue.id}
+            issue={issue}
+            assignableMembers={assignableMembers}
+            onOpenChange={onOpenChange}
+            onSave={onSave}
+            onAddComment={onAddComment}
+            onAssignMember={onAssignMember}
+            onUnassignMember={onUnassignMember}
+          />
+        )}
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+function IssueDetailsDrawerBody({
   issue,
   assignableMembers,
   onOpenChange,
@@ -198,27 +334,7 @@ export function IssueDetailsDrawer({
   }
 
   return (
-    <Drawer onOpenChange={onOpenChange} open swipeDirection="right">
-      <DrawerContent className="min-w-2xl rounded-none border-l border-border p-0">
-        <DrawerHeader className="border-b border-border/70 px-6 py-5 text-left">
-          <div className="mb-2 flex items-center gap-2">
-            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-              Project issue 💠
-            </span>
-            <span className="font-mono text-[11px] font-medium text-muted-foreground">
-              {issue.id}
-            </span>
-            <span className="size-1 rounded-full bg-border" />
-          </div>
-          <DrawerTitle className="pr-10 text-lg font-semibold tracking-tight">
-            {issue.title}
-          </DrawerTitle>
-          <DrawerDescription className="sr-only">
-            View and edit the details, assignees, and comments for {issue.id}.
-          </DrawerDescription>
-        </DrawerHeader>
-
-        <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
             <form id="issue-edit-form" onSubmit={handleSave}>
               <div className="space-y-6">
@@ -604,7 +720,5 @@ export function IssueDetailsDrawer({
             </Button>
           </DrawerFooter>
         </div>
-      </DrawerContent>
-    </Drawer>
   );
 }
